@@ -1,0 +1,1798 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tikz}
+\usepackage[round,authoryear]{natbib}
+\definecolor{ocean}{RGB}{17,76,132}
+\definecolor{rust}{RGB}{184,67,21}
+\definecolor{pine}{RGB}{0,107,82}
+\usepackage[colorlinks,linkcolor=ocean,citecolor=pine,urlcolor=ocean,
+ pdftitle={One forcing, two roles in physics-informed operator learning}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\J}{\mathcal J}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\figpair}[2]{\begin{figure}[tbp]\centering\input{figures/#1.tex}\caption{#2}\label{fig:#1}\end{figure}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\renewcommand{\topfraction}{.78}
+\renewcommand{\floatpagefraction}{.76}
+\numberwithin{equation}{section}
+\title{\bfseries One forcing, two roles in physics-informed\\ operator learning\\[6pt]
+\large Spectral dynamics, approximation geometry and branch selection}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+\begin{abstract}
+An operator trained to solve a forced equation sees the forcing twice. One copy
+determines the input features and the other specifies the residual target.
+Separating the two copies distinguishes conditioning from identification and
+predicts what is learned when sensors, noise or discretizations differ.
+For linear equations we derive the population flow without simultaneous
+diagonalization, a change of spectral bias at the matched source regularity,
+and a sharp worst-case ratio between residual-optimal and solution-optimal
+low-rank risks. We characterize the unique power weight preserving reciprocity
+for all source moments. For nonlinear equations we identify the Gaussian chaos
+components controlled by a paired residual, extend the first-order identity to
+Stein kernels, and quantify the difference between solving and averaging.
+For a cubic fold we prove a sharp density-weighted Maxwell law for Lipschitz
+approximation, including paths that use the middle branch. We finally compare
+source designs under approximation, optimization and sampling constraints.
+Six reproducible computations illustrate the identities and their limitations.
+\end{abstract}
+
+\section*{Introduction}
+Consider learning the solution of $\N(u)=f$ with homogeneous boundary
+conditions. In a physics-informed neural operator \citep{li} or a
+physics-informed DeepONet \citep{wang}, a population loss can take the form
+\[
+ \E\big[\norm{\N(G(f))-f}^2+\lambda_{\rm bc}\norm{B(G(f))}^2\big].
+\]
+Throughout, the trial space enforces the boundary condition unless stated
+otherwise. A soft condition fits the same regression identity by replacing
+the forward map by $(\N,\sqrt{\lambda_{\rm bc}}B)$ and the target by $(f,0)$.
+Attainability must then be checked in this product space.
+Write $\Phi=\N\circ G$ and $\Psi=\Phi-I$. At fixed state the derivative of
+the residual with respect to the additive forcing is $-I$. This gives a
+distinguished comparison for the derivative of the learned composition.
+A coefficient multiplying a state derivative generally has a state-dependent
+partial derivative. Other additive data, including a trace prescribed as a
+target, can exhibit the same identity in their own spaces.
+
+There are two reasons to keep the copies separate. First, replace the target
+by an independent sample from the same law. The curvature in a linear model
+does not change, yet all information identifying the solution disappears for
+centered sources. Second, replace just the input by a vector of sensors.
+Even with unlimited model capacity, the best residual predicts the conditional
+mean forcing. For a nonlinear equation, solving at that mean generally differs
+from averaging the solutions. These two tests help separate properties of a
+loss from properties of the trial class.
+
+\begin{table}[t]
+\centering\small
+\caption{Which variable changes? Here $f$ is centered, $f'$ is an independent
+copy, $X$ is the input and $Z$ is the target. The last column is the minimum
+over all square-integrable predictions of $Z$.}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Experiment & $(X,Z)$ & Optimal composition & Residual floor\\
+\midrule
+Paired & $(f,f)$ & $I$ on the law & $0$\\
+Independent & $(f,f')$ & $0$ & $\tr C$\\
+Common corruption & $(y,y)$ & $I$ on the new law & $0$\\
+Partial input & $(X,f)$ & $\E[f\mid X]$ & $\E\norm{f-\E[f\mid X]}^2$\\
+Target projection & $(f,P_h f)$ & $P_h$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Context and scope.}
+Neural operators approximate maps on function spaces \citep{kovachki}.
+Encoder and reconstruction limitations of DeepONets have been analyzed
+through covariance spectra \citep{lanthaler}. Our low-rank calculation
+identifies the covariance selected by a strong equation residual and the
+worst loss incurred when solutions are assessed in a different norm.
+Operator conditioning and the choice of a variationally correct norm are
+central to \citet{deryck,wen,qiu}. Here a source moment supplies a second
+factor in the Hessian, and the trial space determines which products matter.
+The conclusions concern idealized linear operators, unrestricted branch maps
+and specific kernels. In particular, translation equivariance alone does
+not make a nonlinear Fourier network a diagonal linear multiplier.
+
+Derivative training \citep{oleary,yang} motivates comparing a residual with a
+tangent penalty. A Gaussian expansion makes this comparison exact for
+covariance-weighted tangents. Errors in operator inputs \citep{patel} and
+noisy linear operator estimation \citep{dehoop} motivate our distinction
+between shared and separate corruptions. We also consider kernel formulations
+\citep{kernel} and repeated application in solvers \citep{rudikov}.
+We use standard Gaussian, regression and approximation tools explicitly to
+indicate which conclusions depend on the forcing being paired.
+The transition cost in Section~\ref{sec:fold} addresses a different obstacle.
+Even exact observation cannot give a continuous solution selector across
+two folds. Splitting a jump into two is a potentially competing strategy
+that must be accounted for in computing the sharp cost.
+
+\paragraph{Notation.}
+All random elements are strongly measurable on a probability space.
+Hilbert spaces are real and separable unless complex Fourier coordinates
+are used with conjugate symmetry. Write $(a\otimes b)x=a\ip{b}{x}$,
+$\norm{\cdot}_{\HS}$ for the Hilbert--Schmidt norm, and $^*$ for the
+adjoint. Bochner expectations are taken whenever the displayed quantities
+are integrable. For $f\in L^2(H)$, set $m_f=\E f$, $C=\cov(f)$ and
+$\Sigma=\E(f\otimes f)=C+m_f\otimes m_f$. The rank-one integrand has
+trace norm $\norm f^2$, so $\Sigma$ is positive trace class. Its orthonormal
+eigenbasis $(p_k)$ includes a basis of the nullspace, with eigenvalues
+$\sigma_k$. Positive eigenvalues are ordered decreasingly when ranking.
+Use $\kappa$ for the ratio of largest to smallest singular value, with
+infinite value for unbounded ratios. Constants in $\asymp$ are independent
+of the asymptotic variable.
+
+\section{Which modes does the residual train?}\label{sec:flow}
+Let $L:D(L)\subset H\to H$ be closed, densely defined and bijective,
+with compact inverse $S$. The closed graph theorem gives boundedness of $S$.
+Its singular system $Sw_j=\lambda_j^{-1}v_j$ has complete orthonormal
+bases because $S$ is injective with dense range. Thus $Lv_j=\lambda_j w_j$
+and $L^*w_j=\lambda_j v_j$, by testing against $Sx$.
+The $\lambda_j$ increase to infinity in infinite dimension.
+The graph norm on $D(L)$ is equivalent to $\norm{Lu}$. For bounded
+$G:H\to D(L)$ in this norm put $R=LG-I$, $E=G-S$ and
+$e(G)=\E\norm{Ef}^2$. Here and below $Ef$ denotes application of the error
+operator, while $\E$ denotes expectation.
+
+\begin{theorem}[Curvature and identification]\label{th:curvature}
+The paired loss is
+\[
+ \J(G)=\tr(R\Sigma R^*)=\norm{LE\Sigma^{1/2}}_{\HS}^2
+ =\sum_{j,k}\sigma_k|\lambda_j g_{jk}-b_{jk}|^2,\quad
+ g_{jk}=\ip{v_j}{Gp_k},\quad b_{jk}=\ip{w_j}{p_k}.
+\]
+On Hilbert--Schmidt coordinates the closed Hessian form has associated
+operator $2L^*L(\cdot)\Sigma$ interpreted by its diagonal realization.
+Its spectrum is the closure of $\{2\lambda_j^2\sigma_k\}_{j,k}$.
+In finite dimension its matrix is $2\Sigma^\top\otimes L^*L$ under column
+stacking and its condition number for positive $\Sigma$ is
+$\kappa(\Sigma)\kappa(L)^2$.
+Replacing the target by an independent copy changes only the cross term,
+replacing $\Sigma$ there by $m_f\otimes m_f$. For a centered law the
+independent-target minimizers vanish on $\overline{\ran\Sigma}$.
+\end{theorem}
+\begin{proof}
+Take expectations in the rank-one identity for $Rf\otimes Rf$ and use
+Parseval twice. For a general target $Z$ the cross term is
+$-2\tr((LG)\E[f\otimes Z])$, by integrability in trace norm.
+Independence factors this moment. For centered independent data the
+nonconstant term is $\norm{LG\Sigma^{1/2}}_{\HS}^2$ and $L$ is injective.
+
+More precisely the extended loss on $\HS(H)$ is the squared distance
+of $(\lambda_j\sqrt{\sigma_k}g_{jk})$ from
+$(\sqrt{\sigma_k}b_{jk})$ in $\ell^2$, infinite outside the multiplier
+domain. The latter fixed array is square summable. The multiplier is closed
+by coordinate convergence and finite arrays form a core by truncation.
+Squaring gives the Hessian with operator domain
+$\sum_{jk}\lambda_j^4\sigma_k^2|g_{jk}|^2<\infty$. A diagonal resolvent
+is bounded precisely off the stated closure, as testing coordinate vectors
+shows. This also specifies the formal linear coefficient $L^*\Sigma$ as a
+form functional when it is not Hilbert--Schmidt. Multiplying extrema of the
+two finite spectra proves the condition number assertion.
+\end{proof}
+
+\begin{theorem}[Restriction to multipliers]\label{th:diag}
+Suppose $L$ is normal with orthonormal eigenbasis $e_k$ and eigenvalues
+$\ell_k$ of moduli $\lambda_k$. For diagonal $G$ with entries $g_k$,
+\[
+ \J(G)=\sum_k d_k|\ell_k g_k-1|^2,\qquad d_k=\ip{e_k}{\Sigma e_k}.
+\]
+For independent multiplier coordinates with $d_k>0$ the condition number
+is $\sup_k\lambda_k^2d_k/\inf_k\lambda_k^2d_k$. It equals one exactly for
+$d_k=c\lambda_k^{-2}$ with $c>0$. Such a second moment on $H$ exists
+exactly when $S$ is Hilbert--Schmidt. On the $d$-torus for
+$L=(\tau^2-\Delta)^m$, $\tau,m>0$, this requires $d<4m$.
+\end{theorem}
+\begin{proof}
+Parseval applied before expectation eliminates every cross moment.
+The diagonal quadratic form now gives the claimed ratios, also on a real
+sine--cosine pair with conjugate parameters and the induced Euclidean
+metric. Summing the required diagonal gives $c\sum\lambda_k^{-2}$.
+When finite, independent real normal coefficients in a real singular basis
+with these variances converge in $L^2(H)$ and define a centered Gaussian
+of covariance $c(L^*L)^{-1}$. The range of its square root, its
+Cameron--Martin space, consists of vectors satisfying
+$\sum\lambda_k^2|u_k|^2<\infty$, precisely $D(L)$. Dyadic lattice shells
+of radius $K$ have order $K^d$ points and summands of order $K^{-4m}$.
+This proves the threshold including divergence at equality.
+\end{proof}
+
+For the matched diagonal covariance the full finite Hessian has condition
+number $\kappa(L)^4$. Its large off-diagonal factors remain inactive in
+population flow from a diagonal initialization since $L^*(LG-I)\Sigma$
+is diagonal. Matching only the diagonal of $\Sigma$ does not imply this
+invariance. A sample moment can also excite off-diagonal entries.
+
+\begin{theorem}[Flow without a common basis]\label{th:flow}
+For the Euclidean gradient flow from zero on finite arrays, extended by
+coordinate limits, put $\Pi_{jk}=|b_{jk}|^2$. Then
+\begin{align}
+ e(t)&=\sum_{j,k}\lambda_j^{-2}\sigma_k\Pi_{jk}
+                e^{-4\lambda_j^2\sigma_k t},&
+ \J(t)&=\sum_{j,k}\sigma_k\Pi_{jk} e^{-4\lambda_j^2\sigma_k t}.
+ \label{eq:flow}
+\end{align}
+The matrix $\Pi$ is doubly stochastic. The limit defines a prediction in
+$L^2(\mu;D(L))$, even when $S$ is outside $\HS(H)$.
+\end{theorem}
+\begin{proof}
+Left and right spectral projections commute as maps on matrices. Hence
+$\dot g_{jk}=-2\lambda_j\sigma_k(\lambda_j g_{jk}-b_{jk})$ yields
+$g_{jk}(t)=b_{jk}(1-e^{-2\lambda_j^2\sigma_k t})/\lambda_j$.
+Each row and column of $\Pi$ sums to one by completeness.
+The input coordinates have uncentered second products
+$\sigma_k\delta_{kl}$. Thus the squared $L^2$ graph seminorm of any tail
+is at most the corresponding tail of $\sum_{jk}\sigma_k\Pi_{jk}=\tr\Sigma$.
+Completeness of the graph space and Parseval give both identities, with
+zero input variance contributing nothing. This construction asserts no
+bounded extension of an arbitrary infinite prediction to every input.
+\end{proof}
+
+\begin{theorem}[Rate transition and supervised crossover]\label{th:phase}
+Use the torus of period $2\pi$, the preceding elliptic power, and a centered
+source with $C=(\tau^2-\Delta)^{-\alpha}$, $\alpha>d/2$.
+The active rates are $r_k=(\tau^2+|k|^2)^{2m-\alpha}$. For $\alpha<2m$,
+high frequencies contract fastest and
+$e(t)\le e^{-4\tau^{2(2m-\alpha)}t}e(0)$. At $\alpha=2m$ both losses
+decay by the common factor $e^{-4t}$. For $\alpha>2m$,
+\[
+ e(t)\sim c_e t^{-(2\alpha+4m-d)/(2(\alpha-2m))},\qquad
+ \J(t)\sim c_J t^{-(2\alpha-d)/(2(\alpha-2m))}
+\]
+with positive constants. Up to frequency $K$ the multiplier condition
+number scales as $K^{2|2m-\alpha|}$, compared with $K^{2\alpha}$ for
+supervision and $K^{2\alpha+4m}$ for unrestricted residual training.
+On any truncation with distinct extreme frequencies the multiplier residual
+improves on supervision exactly when $\alpha>m$.
+\end{theorem}
+\begin{proof}
+Only matched indices contribute in \eqref{eq:flow}. The two exponential
+claims and condition numbers follow by taking extrema, with common base
+$(\tau^2+K^2)/\tau^2$ for integer cutoffs. For $b=\alpha-2m>0$ take
+$D=t^{1/(2b)}$, and $a=\alpha+2m$ or $\alpha$. Multiplication of the
+respective sum by $D^{2a-d}$ gives the mesh-$D^{-1}$ Riemann sum of
+\[
+ ((\tau/D)^2+|x|^2)^{-a}
+ \exp\{-4((\tau/D)^2+|x|^2)^{-b}\}.
+\]
+On compact sets convergence is uniform by continuous extension at zero.
+Outside radius $A\ge1$ the dyadic shell bound is $O(A^{d-2a})$ uniformly
+for $D\ge1$. The limiting integral over $\R^d$ gives the stated constant.
+\end{proof}
+
+\begin{proposition}[Interior extrema, ridge filters and tangent kernels]
+For $x=|k|^2$, $r=(\tau_L^2+x)^2(\tau_s^2+x)^{-\alpha}$ has an interior
+maximum if $\alpha>2$ and $2\tau_s^2>\alpha\tau_L^2$, or an interior
+minimum if $\alpha<2$ and $2\tau_s^2<\alpha\tau_L^2$. In both cases
+$x_*=(2\tau_s^2-\alpha\tau_L^2)/(\alpha-2)$.
+Adding $\gamma\norm G_{\HS}^2$, $\gamma>0$, multiplies each inverse
+entry $b_{jk}/\lambda_j$ by $z/(z+\gamma)$, $z=\lambda_j^2\sigma_k$.
+For a frozen tangent kernel $k(f,g)I$ with positive compact scalar integral
+operator $\mathcal K$ on $L^2(\mu)$, the residual flow has generator
+$-2\mathcal K\otimes LL^*$ in the spectral sense.
+\end{proposition}
+\begin{proof}
+The logarithmic derivative has positive denominator and numerator
+$2\tau_s^2-\alpha\tau_L^2+(2-\alpha)x$. This also describes boundary
+and constant cases. On a lattice one compares adjacent available radii.
+Completing squares entrywise gives the ridge filter. Its squared norm
+times $\gamma$ is bounded by the objective at zero, by finite truncation.
+For the kernel claim, on finite sums of input eigenfunctions and output
+singular vectors the state velocity is $-2(\mathcal K\otimes L^*)\Psi$.
+Applying $L$ gives the claimed generator with diagonal entries
+$-2\kappa_a\lambda_j^2$ for eigenvalues $\kappa_a$ of $\mathcal K$.
+The exponential multipliers define a strongly continuous contraction by
+dominated convergence, with generator domain given by square summability
+after multiplication. This covers unbounded $L$ and zero eigenvalues.
+\end{proof}
+
+\figpair{phase}{Rates for $m=\tau=1$ (left) and displaced source and
+operator scales (right). The peak uses $(\alpha,\tau_s^2,\tau_L^2)=(3,9,1)$,
+the minimum $(1,1,10)$. A sweep in squared radius finds $15$ and $8$.}
+
+\begin{theorem}[Right and left inverses]
+For graph-bounded $G$ and a manufactured state $u\sim\nu$ square integrable
+in the graph norm, set $Q=\E(Lu\otimes Lu)$. Then
+\[
+ \J_R(G;\mu)=\norm{LE\Sigma^{1/2}}_{\HS}^2,\qquad
+ \J_L(G;\nu)=\E\norm{GLu-u}^2=\norm{EQ^{1/2}}_{\HS}^2 .
+\]
+The left Hessian is $2Q^\top\otimes I$. If $GL=LG$ on $D(L)$ and
+$\mu$ has finite graph second moment, then
+$\J_R(G;\mu)=\J_L(G;\mu)=e_{L_\#\mu}(G)$.
+Also $\J_R(G;\mu)=\norm{\Sigma^{1/2}(G^*L^*-I)}_{\HS}^2$
+with the bounded extension from $D(L^*)$.
+\end{theorem}
+\begin{proof}
+Use $GLu-u=ELu$ and the trace identity. The notation
+$Q=L\Sigma_\nu L^*$ means extension of the form on $D(L^*)$ obtained by
+pairing against $Lu$. Commutation equates residuals samplewise and
+$S Lu=u$. Finally $(LG)^*$ agrees with $G^*L^*$ on the dense adjoint
+domain. Taking adjoints preserves the Hilbert--Schmidt norm.
+\end{proof}
+Manufacturing $u=S z$ with isotropic $z$ gives perfect full conditioning
+on each finite grid. The source law is now that of $z$, which need not
+match deployment. A nonzero isotropic second moment has infinite trace
+in infinite dimension.
+
+\section{Low rank selects a metric}\label{sec:rank}
+Let a trunk be a fixed subspace $V\subset D(L)$ of dimension at most $r$.
+A prediction takes values in $V$ with arbitrary measurable coefficients
+depending on $f$. This includes all bounded linear maps into $V$.
+We compare squared risks throughout. A factor in squared risk corresponds
+to its square root in root-mean-square error.
+
+\begin{theorem}[Principal components of the source]\label{th:pca}
+If $\sigma_r>\sigma_{r+1}$, write $P_r$ for the leading spectral projector
+of $\Sigma$. Over trunks and branches as above, and also over linear maps
+of rank at most $r$,
+\[
+ \min\J=\sum_{k>r}\sigma_k,\qquad G_r(f)=S P_r f,\qquad
+ V_r=S\ran P_r .
+\]
+The prediction is unique almost surely. For injective $\Sigma$ it is
+unique everywhere among bounded linear maps. For supervision the corresponding
+projector acts on $Sf$ and uses $S\Sigma S^*$.
+\end{theorem}
+\begin{proof}
+Fix $V$ and let $P$ project orthogonally onto $LV$. For every $f$,
+\[
+ \norm{LG(f)-f}^2=\norm{LG(f)-Pf}^2+\norm{(I-P)f}^2.
+\]
+The first term can vanish identically by a bounded linear choice. All
+$r$-planes in $H$ arise by applying $L$ to their inverse images.
+The captured moment $\sum_k\sigma_k\norm{Pp_k}^2$ is maximized by
+putting all $r$ units of mass on the leading indices, since the weights
+lie in $[0,1]$ and sum to $\dim LV$. The gap forces precisely that
+projector. If two bounded linear maps agree almost surely their difference
+annihilates $\ran\Sigma^{1/2}$, dense under injectivity. For supervision
+apply the same calculation to $Sf$. Each positive eigenvector of
+$S\Sigma S^*$ belongs to $\ran S$, so the leading subspace is admissible.
+\end{proof}
+
+In a full finite factorization $G=UV$ with positive $\Sigma$, the change
+$(U,V)\mapsto(LU,V\Sigma^{1/2})$ is an invertible linear reparametrization
+of a two-factor approximation to $\Sigma^{1/2}$. The linear-network landscape
+result of \citet{baldi} applies, for example with simple positive spectrum.
+One can also see the absence of spurious minima directly. Write the new
+factors as $A,B$ and the residual as $D=AB-\Sigma^{1/2}$. At a local
+minimum $A^*D=DB^*=0$. If $Az=0$ for a unit vector $z$, replacing $B$
+by $B+\epsilon zy^*$ preserves the value and hence local minimality for
+small $\epsilon$. Stationarity now forces $Dy=0$ for every $y$. The same
+argument applies to a rank-deficient $B^*$. Otherwise elimination of $B$
+gives the best projection onto $\ran A$, with coefficients continuous in
+$A$. Stationarity under rotations between this plane and its complement
+forces the off-diagonal block of $\Sigma$ to vanish. Rotating an included
+eigenvector toward an omitted larger one strictly improves the value.
+Thus only leading planes can minimize locally. This argument concerns
+free factors, with no claim for nonlinear parameterizations.
+
+\begin{theorem}[Sharp distortion of the best rank]\label{th:sharp}
+Let $W:H\to H$ be bounded and suppose $WL$ on $D(L)$ extends to a
+bounded isomorphism $T:H\to H$. Write $a=\norm{T^{-1}}^{-1}$,
+$b=\norm T$. Let $G_W^r$ minimize $\J_W=\E\norm{W(LG(f)-f)}^2$
+in either preceding class. If $1\le r<\dim H$, then
+\[
+ e(G_W^r)\le (b/a)^2 e_r^*,\qquad
+ \sup_{\Sigma:\ e_r^*>0}\frac{e(G_W^r)}{e_r^*}=(b/a)^2,\qquad
+ e_r^*=\min_{\operatorname{rank}G\le r}e(G).
+\]
+The supremum is unchanged by requiring injective source moments and a
+strict cutoff gap in the weighted problem. For $W=I$ the corresponding
+constant is $\kappa(L)^2$, infinite for the unbounded $L$ considered here.
+\end{theorem}
+\begin{proof}
+Since $W=TS$, the weighted problem projects $TSf$ in $H$. The positive
+eigenvectors of $TS\Sigma S^*T^*$ lie in $\ran(TS)$ and pull back by
+$T^{-1}$ into $D(L)$. Thus the projection is attainable, also linearly.
+The inequality follows from
+\[
+ a^2 e(G_W^r)\le\J_W(G_W^r)\le\J_W(G_{\rm sup}^r)\le b^2 e_r^* .
+\]
+
+For sharpness first take $a<b$. By the spectral theorem for $TT^*$,
+choose orthonormal vectors $u,v$ near its lower and upper spectral edges,
+respectively, in disjoint spectral intervals. Their inverse images have
+norms arbitrarily close to $1/a$ and $1/b$. Extend to $r+1$ orthonormal
+vectors by appending $r-1$ vectors $z_i$. The space $T D(L)$ is dense.
+Approximate this finite list there and orthonormalize inside the space.
+Continuity of Gram--Schmidt at an orthonormal list and boundedness of
+$T^{-1}$ preserve the norm approximations to arbitrary accuracy.
+Use the resulting list, with the same names, as axes of a centered random
+vector $Y$ with respective variances $1,1+\epsilon,3,\ldots,3$,
+$0<\epsilon<1$. Define $f=LT^{-1}Y$ on this finite span. The weighted
+optimum discards $u$, costing $\norm{T^{-1}u}^2$ in solution risk.
+A feasible rank-$r$ predictor discards $v$ instead, at cost
+$(1+\epsilon)\norm{T^{-1}v}^2$. Taking limits gives the lower bound.
+For $a=b$ all risks are proportional.
+
+To enforce injectivity, add an independent centered source of covariance
+$\delta C_0$ for any injective positive trace-class $C_0$. Weighted moments
+converge in trace norm as $\delta\downarrow0$. The isolated leading
+projector converges in operator norm by integrating the resolvent identity
+on a contour around the leading eigenvalues. Conjugating by $T^{-1},T$
+preserves convergence, hence the solution risks converge by the trace
+formula. The best solution tail also converges since every orthogonal
+projection changes the captured trace by at most the trace-norm difference.
+For $W=I$ use $w_1,w_j$ in the construction and other singular directions
+as fillers. The ratio is at least $(\lambda_j/\lambda_1)^2/(1+\epsilon)$.
+An injective diagonal tail of arbitrarily small trace leaves the weighted
+projector unchanged. This proves the unbounded assertion as well.
+\end{proof}
+
+\paragraph{The domain behind covariance constructions.}
+The preceding argument prescribes the individual random columns before
+forming a covariance. Equivalently, let $K:\ell^2\to D(L)$ be Hilbert--Schmidt
+in graph norm. Then $\Sigma=(LK)(LK)^*$ extends the form $LKK^*L^*$ on
+$D(L^*)$, by evaluation on that dense domain. Indeed the series of
+independent standard Gaussian multiples of the columns converges in
+$L^2(D(L))$, so applying $L$ realizes exactly this moment. In the left
+polar decomposition $LK=\Sigma^{1/2}U$, $UU^*$ projects onto
+$\overline{\ran LK}$. Consequently $K=S\Sigma^{1/2}U$ and
+$KK^*=S\Sigma S^*$. No unitary extension of the partial isometry is needed.
+An arbitrary trace-class solution moment without graph integrability
+would not justify this construction.
+
+\paragraph{What removes the distortion?}
+Within the isomorphism class the equality of optimal risks for all laws
+and ranks is equivalent to $a=b$, hence to
+$\norm{Wr}=c\norm{Sr}$ for all residuals $r$ by $W=TS$ and density.
+The necessity also follows for any injective $W$ by restricting $WL$ to
+each two-dimensional solution plane in $D(L)$. Its singular directions
+give the same two-axis example with $r=1$. Equal stretch on every plane
+forces one common constant. Two-sided bounds with constants $c,C'$ give
+the squared ratio bound $(C'/c)^2$ directly, including for a bounded-below
+map into a larger space. For a second-order grid operator with condition
+number of order $h^{-2}$, strong training permits order $h^{-4}$ distortion.
+
+For a fixed nonempty nonlinear decoder image $\mathcal M\subset D(L)$ the analogous
+infimum over measurable predictions is $\E\dist(f,L\mathcal M)^2$.
+Indeed $L\mathcal M$ is separable. From a countable dense subset choose
+the first point within $1/n$ of the distance and its fixed preimage.
+The index is measurable and a fixed competitor bounds the squared errors
+by an integrable function. This proves the assertion without assuming
+existence of a nearest point.
+
+\paragraph{A resonance example.}
+For $-\partial_{xx}-\omega^2$ on $(0,\pi)$ with Dirichlet conditions,
+take $\omega^2=1-3/127$. On the first two normalized sine modes the
+eigenvalue ratio is $128$. Source variances $1,1.01$ make rank-one
+residual training drop the near-resonant first mode. Supervision drops
+the second. The risk ratio is $128^2/1.01=16221.78$.
+This is a property of the metric even with exact optimization.
+
+\section{What derivatives are identified?}\label{sec:stein}
+The results here apply to general $\Phi=\N\circ G$ in $L^2(\mu;H)$.
+They concern the composition, so it suffices that the range of $G$ lie
+in the equation domain almost surely. When using a classical chain rule,
+we assume $G$ differentiable into the domain with its specified norm and
+$\N$ differentiable out of that space. For example an unbounded linear
+$L$ is continuous in graph norm.
+
+\subsection{Gaussian sources}
+Write $f=m_f+\sum_i\sqrt{c_i}\xi_i e_i$ with positive covariance
+eigenvalues $c_i$, independent standard normals $\xi_i$ and corresponding
+orthonormal $e_i$. The series converges in $L^2(H)$ and almost surely by
+the square-integrable martingale convergence theorem. Let $Q:\ell^2\to H$
+map the coordinate unit vectors to $\sqrt{c_i}e_i$, so $QQ^*=C$.
+Use finite coordinate space in finite rank. Write $\partial$ for the
+closed Gaussian derivative in the $\xi$ coordinates, with
+$\mathbb D^{n,2}$ defined by completion of cylindrical polynomials in the
+sum of the $L^2$ derivative norms through order $n$ \citep{nualart}.
+For smooth maps $\partial^n\Phi=D^n\Phi[Q,\ldots,Q]$.
+The tensor norm sums squares over all ordered coordinate tuples.
+We abbreviate this weighting by a subscript $C$ on the norm of an ordinary
+derivative. On null directions no derivative information is implied.
+
+\begin{theorem}[Paired trace identity]\label{th:stein}
+For $\Phi\in\mathbb D^{1,2}$,
+\[
+ \J=\E\norm\Phi^2-2\ip{\E\Phi}{m_f}
+ -2\E\ip{\partial\Phi}{Q}_{\HS}+\E\norm f^2 .
+\]
+For a continuously differentiable composition with polynomial growth of
+the map and derivative, the trace term is
+$\E\tr(D\N(G(f))DG(f)C)$ whenever the chain rule above applies.
+Moreover $\cov(\Phi,f)=\E[\partial\Phi]Q^*$.
+\end{theorem}
+\begin{proof}
+Integration against the one-dimensional Gaussian density gives
+$\E[\xi_i\Phi]=\E[\partial_i\Phi]$ for cylindrical polynomials.
+Both sides extend continuously in the indicated norm. Multiplying by
+$\sqrt{c_i}e_i$ in the second tensor factor and passing to the limit gives
+the covariance identity in trace norm by Cauchy--Schwarz and the product
+inequality for Hilbert--Schmidt operators. Taking traces and expanding
+the square proves the claim. For the classical case truncate the input
+series, then use the ordinary chain rule. Finite-dimensional smooth maps
+of polynomial growth with polynomially bounded first derivative belong
+to this completion by Gaussian integration by parts on Hermite coefficients
+(as detailed below). All moments of the truncated Gaussian norms are
+uniformly bounded by Minkowski applied to their squared norms. Continuity,
+uniform integrability and $Q$-tail convergence therefore give convergence
+of the maps and weighted derivatives in $L^2$. Finally the trace is
+absolutely integrable since $\norm{D\Phi C}_1\le\norm{D\Phi}\tr C$.
+\end{proof}
+In particular the paired cross product supplies a trace estimate in
+expectation without differentiating the solver. For nonlinear $\Phi$
+this is not a conditional trace estimate at a fixed input.
+
+\begin{theorem}[Exact chaos decomposition]\label{th:chaos}
+For $\Phi$ in every $\mathbb D^{n,2}$,
+\begin{equation}\label{eq:chaos}
+ \J=\norm{\E\Phi-m_f}^2+
+ \norm{\E\partial\Phi-Q}_{\HS}^2+
+ \sum_{n\ge2}\frac{\norm{\E\partial^n\Phi}^2}{n!}.
+\end{equation}
+For general $L^2$ maps the formula holds with the averaged derivatives
+interpreted as coefficient tensors. If the target is
+$m_f+\rho(f-m_f)+\sqrt{1-\rho^2}\,Q\xi'$ with independent Gaussian
+coordinates $\xi'$ and $|\rho|\le1$, replace $Q$ in the first-order
+difference by $\rho Q$ and add $(1-\rho^2)\tr C$.
+\end{theorem}
+\begin{proof}
+Let $H_\beta=\prod_i {\rm He}_{\beta_i}(\xi_i)$ for finite multi-indices
+$\beta$, with probabilists' Hermite polynomials generated by
+$\exp(tx-t^2/2)$. Multiplying two generating functions and taking expectation
+gives orthogonality with squared norm $\beta!$. For completeness in finitely
+many coordinates, a scalar $L^2$ function orthogonal to all polynomials
+has an entire Gaussian-weighted Laplace transform with all coefficients
+zero by Gaussian exponential integrability. Fourier uniqueness then gives
+zero. Conditional expectations on the increasing coordinate sets converge
+in $L^2$ since these generate the source sigma field. Componentwise
+expansion in an output basis therefore gives
+$\Phi=\sum_\beta a_\beta H_\beta$, $a_\beta=\E[\Phi H_\beta]/\beta!$,
+with squared norm $\sum_\beta\beta!\norm{a_\beta}^2$.
+
+For an ordered derivative tuple of multiplicities $\beta$, $|\beta|=n$,
+the expectation is $\beta!a_\beta$ by differentiation on polynomials
+and closure. There are $n!/\beta!$ such tuples. Thus the squared norm
+of the averaged tensor divided by $n!$ equals the level-$n$ energy.
+For clarity, the derivative formula
+$\partial_i H_\beta=\beta_i H_{\beta-e_i}$ also shows closability since
+every coefficient of a derivative is determined by one original coefficient.
+For finite-dimensional $C^1$ maps as above integration by parts against
+$H_\gamma$ gives the coefficient $(\gamma_i+1)a_{\gamma+e_i}$ of their
+ordinary derivative. Parseval then proves convergence of total-degree
+truncations in the derivative norm. The identical argument with iterated
+derivatives applies under corresponding growth assumptions.
+Subtracting $f$ changes just the constant and linear tensors. The independent
+innovation in the modified target is centered and orthogonal to every
+function of $f$, proving the last assertion.
+\end{proof}
+
+\paragraph{Averaged tangent consistency.}
+It follows that $\norm{\E\partial\Phi-Q}_{\HS}\le\sqrt{\J}$ and
+$\norm{\E\partial^n\Phi}\le\sqrt{n!\J}$ for $n\ge2$ when defined.
+These are averages before squaring. For
+$\Phi_\delta(f)=f+\delta\sin(\ip a f/\delta)b$ with
+$\ip{a}{Ca}>0$, $\J\le\delta^2\norm b^2$. The weighted derivative
+error has squared expectation tending to
+$\norm b^2\ip{a}{Ca}/2$ by the Gaussian characteristic function.
+At the origin the ordinary derivative error is always $b\otimes a$.
+
+For the covariance-weighted version of sketched tangent consistency
+(sTCL) motivated by \citet{yang}, set
+$\J_{\rm tan}=\E\norm{\partial\Psi}_{\HS}^2$. A finite random direction
+with identity covariance in coordinate space gives this norm on the
+corresponding truncation by expectation. In infinite dimensions take the
+limit of those expectations. Write $\Psi_n$ for the orthogonal chaos levels
+and $\norm{\cdot}_2$ for the random $L^2$ norm. The derivative formula above
+gives $\J_{\rm tan}=\sum_{n\ge1} n\norm{\Psi_n}_2^2$ for
+$\Psi\in\mathbb D^{1,2}$. Hence
+\[
+ \J_{\rm tan}-(\J-\norm{\E\Psi}^2)
+ =\sum_{n\ge2}(n-1)\norm{\Psi_n}_2^2
+ =\sum_{n\ge2}\frac{n-1}{n!}\norm{\E\partial^n\Phi}^2 .
+\]
+This is the Gaussian Ornstein--Uhlenbeck energy identity, with eigenvalue
+$n$ on level $n$. For affine maps the extra penalty duplicates the centered
+part only. Reweighting can change a constrained fit that trades mean and
+slope against one another.
+
+\paragraph{Quadratic example.}
+For centered $f$, $G(f)=Af$ with $A$ bounded into a graph space $V$,
+and $\N(u)=Lu+B(u,u)$ for bounded $L:V\to H$ and bounded symmetric
+bilinear $B:V^2\to H$, put $h_i=AQe_i'$ with $e_i'$ the coordinate vectors.
+There are only three terms,
+\[
+ \J=\Big\|\sum_i B(h_i,h_i)\Big\|^2+
+ \norm{(LA-I)Q}_{\HS}^2+2\sum_{ij}\norm{B(h_i,h_j)}^2 .
+\]
+Indeed the second derivative is $2B(h_i,h_j)$ and the odd linear
+correction has mean zero. Absolute convergence follows from
+$\sum_i\norm{h_i}_V^2<\infty$. Gaussian fourth moments justify the
+quadratic limit by truncation.
+
+\figpair{chaos}{Left, squared Hermite contributions of a degree-five defect
+and its derivative, joined to distinguish the two sequences. Right, the
+second component of the conditional bias for a triangular inverse with a
+hidden sign (Section~\ref{sec:channels}).}
+
+\subsection{Gibbs tilts and general Stein kernels}
+There are two different ways to remove the explicit cross product. One
+changes the score and the other changes the derivative weight. A sign
+convention is important because the residual predicts a forcing.
+
+\begin{theorem}[Gibbs identity and score characterization]\label{th:gibbs}
+Let $\gamma=N(0,C)$ and $d\mu=Z^{-1}e^{-V}d\gamma$, where $V$ is
+real $C^1$, bounded below, with polynomially bounded gradient.
+For $C^1$ fields $\Phi$ of polynomial growth together with their derivatives,
+\begin{align*}
+ \E_\mu\ip{\Phi}{f}
+ &=\E_\mu\tr(D\Phi C)-\E_\mu\ip{\Phi}{C\nabla V},\\
+ \J&={\rm SM}_C(\Phi)+2\E_\mu\ip{\Phi}{S_\mu-f}+\E_\mu\norm f^2,\\
+ S_\mu&=f+C\nabla V,\qquad
+ {\rm SM}_C(\Phi)=\E_\mu[\norm\Phi^2-2\tr(D\Phi C)] .
+\end{align*}
+Here $S_\mu$ is the negative covariance-preconditioned score, in the
+integration-by-parts sense. The functional ${\rm SM}_C$ equals
+$\E_\mu\norm{\Phi-S_\mu}^2-\E_\mu\norm{S_\mu}^2$.
+The paired risk and this score objective agree up to a constant for every
+test field precisely when $\mu=N(0,C)$.
+\end{theorem}
+\begin{proof}
+The density has finite positive normalizer, and the weighted field
+$e^{-V}\Phi$ satisfies Theorem~\ref{th:stein}. Expanding its derivative
+gives the first identity, hence the other two by completing squares.
+Integrability follows from the polynomial bounds and the Gaussian moments.
+If the difference is constant, testing zero fixes that constant and
+testing bounded cylindrical fields gives $\E_\mu\ip{\Phi}{f}
+=\E_\mu\tr(D\Phi C)$. For $h\in H$ use the real and imaginary parts of
+$\Phi=h\exp(it\ip h f)$. The characteristic function of $\ip h f$ solves
+$\chi'=-t\ip h{Ch}\chi$, $\chi(0)=1$. Thus all projections have the
+prescribed centered Gaussian law. The converse follows from Gaussian
+integration by parts. In particular changing the reference covariance
+can destroy this equivalence even for a Gaussian tilt.
+\end{proof}
+
+\begin{theorem}[Random Stein weights]\label{th:kernelstein}
+Suppose a centered law with second moment $C$ admits a strongly measurable
+trace-class field $\tau$ with $\E\norm\tau_1<\infty$ satisfying
+$\E\ip{F}{f}=\E\tr(DF\,\tau)$ for smooth bounded cylindrical fields.
+Take $\Phi$ in this class or in its closure under $L^2(\mu;H)$ convergence
+and $L^1(\mu;\mathcal S_1)$ convergence of $D\Phi\,\tau$, where
+$\mathcal S_1$ denotes trace class. Then
+\[
+ \J=\E\norm\Phi^2-2\E\tr(D\Phi\,\tau)+\tr C,\qquad
+ A=\E[D\Phi\,\tau]-C,\qquad
+ \sum_{c_i>0}\frac{\norm{Ae_i}^2}{c_i}
+ \le \J-\norm{\E\Psi}^2 .
+\]
+Here $Ce_i=c_i e_i$. In particular the densely defined product
+$AC^{-1/2}$ on the positive spectral span extends there by continuity
+to a Hilbert--Schmidt map, taken zero on $\ker C$.
+\end{theorem}
+\begin{proof}
+Testing fields $F=h\ip v\Phi$ gives
+$\E[D\Phi\,\tau]=\E[\Phi\otimes f]$ by pairing against $v,h$.
+The test extends to the closure by the specified two convergences.
+For the identity map the same moment relation $\E\tau=C$ follows by
+testing scalar linear functionals with smooth cutoffs of uniformly bounded
+derivative and using dominated convergence. Hence
+$A=\E[(\Psi-\E\Psi)\otimes f]$ and it kills $\ker C$.
+The scalar variables $\ip f{e_i}/\sqrt{c_i}$ are orthonormal in
+$L^2(\mu)$. Bessel's inequality componentwise gives the bound, with
+equality for affine defects. The trace formula follows by expansion.
+\end{proof}
+
+\subsection{Corrupt the input only}
+\begin{theorem}[Denoising and the noisy score]\label{th:denoise}
+In $\R^n$ let $y=f+\eta$ with independent $\eta\sim N(0,D)$, $D>0$,
+and put $s_\Phi(y)=D^{-1}(\Phi(y)-y)$. For $f,\Phi(y)$ square integrable,
+\[
+ \E\norm{D^{-1/2}(\Phi(y)-f)}^2
+ =\E\norm{D^{1/2}(s_\Phi(y)-\nabla_y\log p(y\mid f))}^2 .
+\]
+An attainable optimal composition satisfies
+$\Phi^*(y)-y=D\nabla\log p_y(y)$, also for unweighted squared loss.
+\end{theorem}
+\begin{proof}
+The conditional score is $D^{-1}(f-y)$, proving the equality pointwise.
+The convolution density is positive. Differentiation under the integral
+is justified by bounded first derivatives of the Gaussian density.
+Dividing by the density gives $D\nabla\log p_y=\E[f-y\mid y]$.
+Conditional orthogonality minimizes either positive quadratic loss.
+\end{proof}
+This is the denoising score relation \citep{vincent} in equation coordinates,
+distinct from the clean score comparison \citep{hyv}. In infinite dimensions
+let $D$ be trace class. For $h=D^{1/2}v$, $v\perp\ker D$, the logarithmic
+derivative $\beta_h$ defined by
+$\E D_h\varphi(y)=-\E[\varphi(y)\beta_h(y)]$ for smooth bounded cylindrical
+tests is $-\E[W_\eta(v)\mid y]$, where $W_\eta(v)$ is the $L^2$ series
+of standardized noise coordinates paired with $v$. Indeed integrate in
+the noise coordinates first, then pass by $L^2$ convergence.
+Consequently $\beta_{Dw}=\ip{\E[f\mid y]-y}{w}$ for every $w$.
+This weak identity needs no Lebesgue density. In infinite rank
+$\norm{D^{-1/2}\eta}=\infty$ almost surely by the strong law, so the
+finite-dimensional whitened risk need not be a finite functional.
+
+\section{Variational training and reciprocity}\label{sec:energy}
+Let $V$ be separable reflexive, $\mathcal E:V\to\R$ strictly convex,
+coercive and continuously Fréchet differentiable, with $\N=D\mathcal E$
+bijective onto $V^*$. Use $\ip f u$ for duality, and write $S=\N^{-1}$
+locally in this section. Both spaces are separable Banach spaces and $S$
+is Borel by the Borel inverse theorem. For a differentiable convex function
+$F$ write $D_F(x,y)=F(x)-F(y)-\ip{DF(y)}{x-y}$. A unique subgradient at
+$y$ suffices for this definition.
+
+\begin{theorem}[Expected Fenchel--Young gap]\label{th:ritz}
+For $u=G(f)$ define $\J_{\rm Ritz}=\E[\mathcal E(u)-\ip f u]$.
+Assume integrability of $\mathcal E(u),\mathcal E^*(f)$ and $\ip f u$.
+Then
+\begin{align*}
+ \J_{\rm Ritz}+\E\mathcal E^*(f)
+ &=\E[\mathcal E(u)+\mathcal E^*(f)-\ip f u]\\
+ &=\E D_{\mathcal E}(u,Sf)
+ =\E D_{\mathcal E^*}(f,\N(u)).
+\end{align*}
+If $\mathcal E$ is $\alpha$-strongly convex and $D\mathcal E$ is
+$\beta$-Lipschitz, the gap is between $\alpha/2$ and $\beta/2$ times
+$\E\norm{u-Sf}_V^2$, and between $1/(2\beta)$ and $1/(2\alpha)$ times
+$\E\norm{\N(u)-f}_{V^*}^2$.
+\end{theorem}
+\begin{proof}
+The supporting inequality at $Sf$ realizes the conjugate supremum there,
+uniquely by strict convexity. Thus the conjugate is finite everywhere.
+It is continuous as a finite lower semicontinuous convex function on a
+Banach space (Baire gives a bounded-above ball, then convexity gives local
+boundedness everywhere). By reflexivity and Fenchel equality its
+subdifferential at $f$ is the singleton $\{Sf\}$, so the derivative is
+Gâteaux. Substitution at $f$ and $\N(u)$ gives the identities.
+The primal bounds follow by strong convexity and segment integration of
+the derivative. To obtain dual bounds write the gap as
+\[
+ \sup_{h\in V}\{\ip{f-\N(u)}h-D_{\mathcal E}(u+h,u)\}.
+\]
+Replacing the divergence by each quadratic bound gives the result by
+optimizing the radius and taking the supremum over unit directions.
+The constants are uniform across discretizations when $\alpha,\beta$ are.
+\end{proof}
+
+If the trial value $u$ depends on $X$, put $b=\E[f\mid X]$ for Bochner
+integrable $f$. Under integrability of the following terms,
+\[
+ \E D_{\mathcal E^*}(f,\N(u))
+ =\E D_{\mathcal E^*}(f,b)+\E D_{\mathcal E^*}(b,\N(u)).
+\]
+Indeed the missing term pairs $f-b$ with $Sb-u$, and has zero expectation
+by conditioning (truncate the multiplier first). This is the conditional
+Bregman centroid identity \citep{banerjee}. The optimizer is $Sb$.
+Thus the same denoising composition is selected, but the irreducible
+loss is now a Bregman dispersion. For $\mathcal E(u)=\ip{Lu}u/2$ with
+positive definite $L$, the gap is half the squared energy error.
+
+\begin{theorem}[Energy is the unique reciprocal power]\label{th:recip}
+Let $L$ be a positive definite symmetric matrix with at least two
+distinct eigenvalues and $1\le r<n$. For $0\le s\le1$ minimize
+\[
+ \J_s=\E\norm{L^{s-1}(LG(f)-f)}^2 .
+\]
+For $\Sigma>0$ with a gap after eigenvalue $r$ of
+$L^{s-1}\Sigma L^{s-1}$, let $P_s$ be its leading projector. The unique
+linear minimizer is $G_s=L^{-s}P_s L^{s-1}$. It is self-adjoint for every
+such source moment if and only if $s=1/2$.
+\end{theorem}
+\begin{proof}
+Project $L^{s-1}f$ as in Theorem~\ref{th:pca}. Multiplying the equality
+$G_s=G_s^*$ on both sides by $L^s$ shows it is equivalent to
+$P_s L^{2s-1}=L^{2s-1}P_s$. For any orthogonal rank-$r$ projector $P$
+the choice $\Sigma=L^{1-s}(I+P)L^{1-s}$ realizes $P_s=P$.
+If $2s-1\ne0$, take one spanning vector proportional to the sum of two
+eigenvectors of different eigenvalues and complete with $r-1$ other
+eigenvectors. This plane is not invariant. At $s=1/2$ the commuting
+power is the identity and $G_s$ is even positive semidefinite.
+\end{proof}
+
+This is a uniform statement over moments. Simultaneously diagonal data
+with separated modes give reciprocity at all powers. On an infinite
+positive self-adjoint compact-inverse problem the same argument applies
+to gapped projectors for $0\le s\le1$. Positive eigenvectors of the
+weighted moment belong to $\ran L^{s-1}$, so $G_s$ maps to $D(L)$.
+Necessity follows on a finite spectral block with sufficiently small
+positive summable diagonal tail elsewhere.
+
+\figpair{rank}{A rank-two trunk for a variable-coefficient Dirichlet
+operator. Supervision minimizes solution risk at $s=0$. Only the energy
+weight gives zero asymmetry on this sweep. The sharp change near strong
+weighting reflects a change in the leading weighted subspace.}
+
+\begin{theorem}[Cross-sample certificate]\label{th:certificate}
+For arbitrary trial pairs $(u_i,f_i)$, define $M_{ij}=\mathcal E(u_i)-
+\ip{f_j}{u_i}$ and $r_j=\N(u_j)-f_j$. Under $\alpha$-strong convexity,
+\[
+ M_{ij}-M_{jj}\ge\ip{r_j}{u_i-u_j}+
+       \tfrac{\alpha}{2}\norm{u_i-u_j}^2 .
+\]
+For $u_i\ne u_j$ this gives the derivative-free bound
+\[
+ \norm{r_j}_*\ge
+ \frac{M_{jj}-M_{ij}}{\norm{u_i-u_j}}+
+          \tfrac{\alpha}{2}\norm{u_i-u_j}.
+\]
+For exact solutions, $\sum_j\ip{f_j}{u_j-u_{j+1}}\ge0$ along any cycle.
+In the symmetric linear positive case the Betti matrix
+$\Gamma_{ij}=\ip{f_i}{S f_j}$ is symmetric positive semidefinite.
+\end{theorem}
+\begin{proof}
+Apply the supporting quadratic at $u_j$ and subtract the linear load.
+Duality bounds the first term below by $-\norm{r_j}_*\norm{u_i-u_j}$.
+For a cycle sum the supporting inequalities with $i=j+1$ and $r_j=0$.
+For symmetry and positivity use the Gram vectors $S^{1/2}f_j$ in the
+linear Hilbert case.
+\end{proof}
+Taking the positive part of the maximum over witnesses gives a usable
+one-sided test. A zero certificate from finitely many comparisons cannot
+establish that the residual vanishes. The Gram test also applies to a
+reciprocal positive approximation, including $G_{1/2}$ in
+Theorem~\ref{th:recip}.
+
+\section{Observation channels and finite samples}\label{sec:channels}
+\subsection{What the population predictor sees}
+Work with a standard Borel input $X$ and Hilbert target $Z\in L^2(H)$.
+They may be functions of the same forcing and additional randomness.
+Let $U$ be a Polish trial space, $\N:U\to H$ Borel, and take Borel
+predictors with $\N(G(X))\in L^2$. This formulation permits a vector
+of sensor readings even when point evaluation is undefined on $H$.
+In that case a source model with specified measurable readings is needed.
+
+\begin{theorem}[Two-channel projection]\label{th:channels}
+There is a Borel version $b(X)=\E[Z\mid X]$ and
+\begin{equation}\label{eq:split}
+ \E\norm{\N(G(X))-Z}^2
+ =\E\norm{\N(G(X))-b(X)}^2+\E\norm{Z-b(X)}^2 .
+\end{equation}
+The floor is attained precisely by compositions equal to $b(X)$ almost
+surely. A sufficient condition is a Borel right inverse on a Borel range containing $b(X)$ almost surely,
+or a nonempty closed-valued, weakly measurable multifunction
+$x\mapsto\N^{-1}\{b(x)\}$ on a Borel set of full input law.
+\end{theorem}
+\begin{proof}
+Project in $L^2$ onto the closed subspace of $\sigma(X)$-measurable
+vectors. Scalar factorization on a countable basis and the Borel set
+where the resulting series converges give the stated version.
+The Pythagorean identity gives \eqref{eq:split}. Under the second
+sufficient condition the Kuratowski--Ryll-Nardzewski theorem selects a
+Borel value (weak measurability means measurable hitting sets for every
+open subset of $U$). Extend by a fixed trial value on the exceptional set.
+In particular for continuous $\N$ on a $\sigma$-compact metric trial
+space, open sets are countable unions of compact sets and their images
+are Borel, verifying the hitting condition when the fibers are nonempty.
+\end{proof}
+
+\paragraph{Corruption and projection.}
+Assume an inverse $S$ exists at the means under consideration. The
+following consequences distinguish the composition from the solution.
+\begin{enumerate}
+\item Common corruption $X=Z=f+\eta$ gives the exact inverse on the
+corrupted law. For independent additive noise its support is the closure
+of the sum of the two supports, by independence and continuity of addition.
+It contains the original support when zero lies in the noise support.
+A restricted trial class can still change its fit under reweighting.
+\item For $X=f+\eta$, $Z=f$ the composition is the posterior mean and
+Theorem~\ref{th:denoise} applies to independent Gaussian noise. In a
+linear equation $S\E[f\mid X]=\E[Sf\mid X]$ for bounded $S$.
+For $Y_t=\sqrt t f+z$ with independent standard Gaussian $z$ in finite
+dimension, the floor is $2\,dI(f;Y_t)/dt$ in nats by the I--MMSE
+theorem of \citet{guo}, for $t>0$ and finite second moment.
+\item Let $X=f+\eta$, $Z=f+\eta'$ with centered jointly Gaussian noises
+independent of centered Gaussian $f$ in finite dimension. Take both
+noise covariances $D$ and $\cov(\eta',\eta)=\rho D$. Then
+\[
+ b(X)=(C+\rho D)(C+D)^{-1}X .
+\]
+Indeed the difference from $Z$ has zero cross covariance with $X$ and
+is jointly Gaussian with it. A pseudoinverse works on the observed span.
+With only these moments the same expression solves linear least squares.
+It need not be the conditional mean. With means, center and restore the
+target mean. At $\rho=1$ the two noises agree almost surely.
+\item For a centered Gaussian source and finite readings $X=Af$ with
+bounded $A:H\to\R^k$, $Z=f$, the preceding orthogonality proof gives
+\[
+ b=CA^*(ACA^*)^+X,\quad
+ \E\norm{Z-b}^2=\tr(C-CA^*(ACA^*)^+AC).
+\]
+The same calculation uses the actual cross moments for jointly Gaussian
+point readings. For a square-integrable field on a spatial domain this
+trace is integrated posterior variance by Tonelli, the kriging error.
+For arbitrary laws the linear kriging error only bounds the floor above.
+\item For $X=f$, $Z=P_h f$ the prediction is $S P_h f$ and the floor
+is zero, despite truncation bias. For $Z=f+\eta$ with independent
+centered noise the prediction is $Sf$ and the floor is $\tr C_\eta$.
+\end{enumerate}
+
+\begin{theorem}[Conditional Jensen bias]\label{th:jensen}
+Let $b=\E[f\mid X]$, $h=f-b$, and let $S$ take values in a separable
+Hilbert space. Assume $S$ is twice continuously Fréchet differentiable on
+a convex open set containing the segments from $b$ to $f$ almost surely.
+Suppose $f,Sf,Sb$ square integrable and the Taylor terms and integral
+remainder below integrable. For physics and solution supervision with
+unrestricted predictors, respectively,
+\[
+ G_{\rm phys}-G_{\rm sup}
+ =Sb-\E[Sf\mid X]=-\tfrac12\E[D^2S(b)[h,h]\mid X]+\mathcal R .
+\]
+If $D^2S$ is $K$-Lipschitz and $h\in L^3$, then
+$\norm{\mathcal R}\le(K/6)\E[\norm h^3\mid X]$.
+\end{theorem}
+\begin{proof}
+Both predictors follow from Theorem~\ref{th:channels}, with the identity
+as forward map for solution supervision. Integrate the second derivative
+of $S(b+th)$ against $1-t$ on $[0,1]$. The linear term vanishes after
+conditioning since $\E[h\mid X]=0$ (localize on bounded derivative norm).
+Subtracting the second derivative at zero leaves the negative conditional
+expectation of the integral of
+$(1-t)(D^2S(b+th)-D^2S(b))[h,h]$.
+Use $\int_0^1 t(1-t)\,dt=1/6$.
+\end{proof}
+For $S(a,b)=(a,b+a^2)$ and $f=(x\pm h,x)$ with equiprobable hidden
+sign and observed $x$, the second component of the difference is exactly
+$-h^2$. This explains Figure~\ref{fig:chaos}. A leading quadratic
+expansion need not be an asymptotic equivalence if the quadratic
+contraction vanishes.
+
+\subsection{Interpolation, fluctuations and regularization}
+\begin{theorem}[Finite sample span]\label{th:erm}
+Let $P_N$ project onto the span of $N$ training forces. For noiseless
+linear learning the two empirical zero-loss sets equal
+$\{G:GP_N=SP_N\}$, with graph admissibility understood.
+The unique minimum Hilbert--Schmidt norm extension is $SP_N$.
+On a finite grid full-batch gradient descent from zero with step in
+$(0,2/\lambda_{\max})$ for the respective nonzero Hessian maximum
+converges to this extension. For independent centered Gaussian training
+forces of covariance $\Sigma$ and $N=r+p$, $p\ge2$, $r$ positive modes,
+\begin{equation}\label{eq:hmt}
+ \E_{\rm train}\J(SP_N)
+ \le\left(1+\frac{r}{p-1}\right)\sum_{k>r}\sigma_k,\qquad
+ e(SP_N)\le\norm S^2\J(SP_N).
+\end{equation}
+One sample with nonzero coordinates throughout identifies every
+diagonal multiplier on the sampled basis.
+\end{theorem}
+\begin{proof}
+Injectivity of $L$ proves equality of the constraints. Splitting the
+Hilbert--Schmidt norm over the sample span and its orthogonal complement
+proves the minimum. On the span the empirical moment is positive definite,
+so each error coordinate contracts by a factor of absolute value less
+than one. The complement remains zero. For diagonal learning each
+nonzero coordinate fixes its multiplier by scalar division. Countably many
+nondegenerate Gaussian coordinates are simultaneously nonzero almost surely.
+
+For \eqref{eq:hmt} use the range approximation argument of \citet{hmt}.
+In the moment basis the sample matrix has blocks $D_1\Omega_1,D_2\Omega_2$
+where $D_i$ contain the leading and trailing square roots and $\Omega_i$
+have independent standard normal entries. Only $D_2\Omega_2$ is needed
+in the infinite tail, with square-summable columns almost surely.
+The first block $\Omega_1$ has full row rank almost surely by absolute
+continuity. Approximate the first $r$ columns of $\Sigma^{1/2}$ by the
+sample matrix times $\Omega_1^+$ and the rest by zero. Orthogonal
+projection does at least as well. The squared tail error for the first
+block has conditional expectation
+$\norm{D_2}_{\HS}^2\norm{\Omega_1^+}_{\HS}^2$ by independence and Tonelli.
+Each diagonal element of $(\Omega_1\Omega_1^*)^{-1}$ is, by the Schur
+complement, the reciprocal squared length of a row projected off the other
+rows. Conditionally that length squared is $\chi^2_{p+1}$, with reciprocal
+mean $1/(p-1)$ by the gamma integral. Summing yields the first bound.
+The second follows by applying $S$ to the residual.
+\end{proof}
+
+\begin{theorem}[Paired fluctuations and interpolation SGD]\label{th:variance}
+For Gaussian forcing and bounded linear residual $R$, let $A=RCR^*$,
+$b=Rm_f$, $\ell=\norm{Rf}^2$. Then
+\[
+ \var\ell=2\norm A_{\HS}^2+4\ip b{Ab}\le 2\J^2,\qquad
+ {\rm sd}(\widehat\J_N)\le\sqrt{2/N}\,\J
+\]
+for the independent sample mean. In finite dimension, assume
+$\Sigma>0$, $L$ invertible and $\E\norm f^4<\infty$. With independent
+fresh samples, constant sufficiently small step stochastic gradient
+descent on this loss converges geometrically in mean squared Frobenius
+distance to $S$.
+\end{theorem}
+\begin{proof}
+In an eigenbasis of $A$, the centered quadratic and linear terms have
+zero covariance by oddness. For a standard normal $\xi$,
+$\var(\xi^2)=2$. Summation gives the formula, with convergence in $L^2$
+by finite trace and square summability of the shifted coefficients.
+Bound $\norm A_{\HS}\le\tr A$ and $\ip b{Ab}\le\tr A\norm b^2$, then
+expand $2(\tr A+\norm b^2)^2$.
+
+Vectorize the error as $d$. The next error is $(I-\eta H_f)d$ with
+$H_f=2ff^\top\otimes L^*L$. Conditional on the past its expected squared
+norm is at most
+$(1-2\eta a+\eta^2 b_2)\norm d^2$ for
+$a=\lambda_{\min}(\E H_f)>0$ and $b_2=\norm{\E H_f^2}<\infty$.
+Take $0<\eta<2a/b_2$ and iterate. No additive gradient remains at $S$.
+\end{proof}
+
+For centered Gaussian sources at $\Phi=I$, replacing just $\norm f^2$
+in the expanded square by $\tr C$ leaves $\tr C-\norm f^2$.
+Replacing the cross term by its analytic Stein trace and the target
+norm by its expectation instead gives $\norm f^2-\tr C$.
+Both estimators have variance $2\norm C_{\HS}^2/N$ after averaging.
+This comparison depends on which terms are integrated analytically.
+In infinite dimension small input eigenvalues can preclude any uniform
+geometric rate.
+
+\begin{theorem}[Adjoint coefficients and Green kernels]\label{th:rkhs}
+Let $\mathcal H_K$ be a Hilbert space of functions with bounded evaluations
+into a Hilbert trial space $U$, with operator-valued reproducing kernel $K$.
+For continuously Fréchet differentiable $\N:U\to H$, every stationary
+point of
+\[
+ N^{-1}\sum_{i=1}^N\norm{\N(G(f_i))-f_i}^2+
+       \gamma\norm G_{\mathcal H_K}^2,\qquad\gamma>0,
+\]
+has $G=\sum_i K(\cdot,f_i)c_i$ with
+$c_i=-(\gamma N)^{-1}D\N(G(f_i))^*(\N(G(f_i))-f_i)$.
+For finite output dimension and continuous $\N$ a minimizer exists.
+For invertible matrix $L$ and $K=kT$ with scalar positive kernel $k$
+and $T>0$, the fitted columns $U_0$ satisfy
+\[
+ \gamma N U_0+TL^*L U_0 K_0=TL^*F K_0
+\]
+where $F=[f_i]$ and $K_0=(k(f_i,f_j))$. If $T$ commutes with $L^*L$
+the full prediction agrees with supervised kernel ridge regression on
+$SF$ with kernel $kTL^*L$. In particular $T=(L^*L)^{-1}$ gives ordinary
+scalar-kernel supervision for every data set and $\gamma$.
+\end{theorem}
+\begin{proof}
+The adjoint of evaluation at $f_i$ is $K(\cdot,f_i)$. Differentiating
+and setting the Hilbert gradient to zero gives the formula.
+The component orthogonal to the closed span of evaluation representers
+vanishes at the data, so removing it decreases the penalty. In finite
+output dimension that span is finite dimensional and coercivity yields
+existence. For linear $L$ the positive penalty gives strict convexity.
+Evaluating the stationary equation at the training inputs gives the
+displayed equation and at a new $x$ gives
+\[
+ \gamma N G(x)=TL^*L(SF-U_0)(k(f_i,x))_{i=1}^N .
+\]
+This is precisely the supervised stationary representation when the
+product is a positive self-adjoint kernel factor. Uniqueness of the fitted
+columns also follows by diagonalizing $K_0$ and observing that $TL^*L$
+is similar to the positive matrix $T^{1/2}L^*LT^{1/2}$.
+\end{proof}
+For noncommuting factors the matrix equation remains true, but $TL^*L$
+is generally nonsymmetric and cannot serve as a Euclidean output kernel.
+A graph-space version uses bounded evaluation into $D(L)$ and the graph
+adjoint. In particular for a scalar kernel the space obtained by an
+isometric pushforward of the $H$-valued space by $S$ has kernel $kSS^*$
+in ambient output coordinates. With the exact Green weight, the
+finite-dimensional calculation above uses the fact that $SS^*=(L^*L)^{-1}$.
+
+\figpair{channels}{Shared Gaussian noise raises the fitted slope from
+$1/5$ to one (left). For $\Phi(f)=(1+d)f$ with standard normal $f$,
+the paired estimator has variance $2d^4$ and the analytic Stein estimator
+has variance $2(1+d)^4$. The right panel uses empirical moments.}
+
+\section{A fold and a density-weighted Maxwell law}\label{sec:fold}
+Consider
+\[
+ q(a)=a^3-a,\quad d_0=1/\sqrt3,\quad c_f=2/(3\sqrt3),\quad
+ I=[-c_f,c_f].
+\]
+For $c\in I$ let $l(c)\le b(c)\le u(c)$ be the three real roots of
+$q(a)=c$, counted with multiplicity. The lower and upper roots are
+increasing and the middle root decreasing, all continuously on $I$.
+The lower branch extends to the left and the upper to the right as the
+unique exterior roots. At $-c_f$ the upper pair coalesces at $d_0$, and
+at $c_f$ the lower pair coalesces at $-d_0$. Define
+\[
+ F_M=\inf_{\Lip(r)\le M}\int_A^B(q(r(c))-c)^2p(c)\,dc ,
+ \qquad A<-c_f<c_f<B,
+\]
+where $p$ is a continuous strictly positive probability density on $[A,B]$.
+Both endpoints of the path are free. The load density multiplies the
+cost of a fast transition, so even a small asymmetry can shift the
+limiting location.
+
+\begin{theorem}[Continuity obstruction and rate]\label{th:obstruction}
+There is no continuous right inverse on $[A,B]$. The infimum is attained
+for each $M\ge0$, is positive, and for $M\ge1$ obeys
+$c_1/M\le F_M\le c_2/M$ for positive constants depending on the interval
+and density.
+\end{theorem}
+\begin{proof}
+On the left exterior the root is forced. At $-c_f$ it is simple and
+separated from the other two, so continuity forces the lower root in a
+right neighborhood. In the open three-root interval the set where that
+choice holds is both open and closed by separation. Its limit at $c_f$
+is $-d_0$, different from the unique right exterior limit $2d_0$.
+Choose $D>2$ so that $q(D)>\max(|A|,|B|)$. Clipping to $[-D,D]$ is
+nonexpansive and cannot increase the error, by monotonicity on the
+exterior. Arzelà--Ascoli and continuity give a minimizer. Zero loss
+would give a continuous inverse by full support. The rate follows from
+the positive finite limit proved independently below. For a remaining
+bounded range $1\le M\le M_0$ use $F_{M_0}\le F_M\le F_1$.
+\end{proof}
+
+Define the two partial actions and the signed area
+\begin{align*}
+ K_-(c)&=\int_{l(c)}^{b(c)}(q(a)-c)^2\,da,&
+ K_+(c)&=\int_{b(c)}^{u(c)}(q(a)-c)^2\,da,\\
+ K(c)&=K_-(c)+K_+(c),&
+ \mathcal A(c)&=\int_{l(c)}^{u(c)}(q(a)-c)\,da .
+\end{align*}
+The partial actions distinguish a direct passage from a passage with an
+intermediate residence on the unstable branch.
+
+\begin{theorem}[Sharp transition cost]\label{th:maxwell}
+Under the stated assumptions,
+\begin{equation}\label{eq:maxwell}
+ \lim_{M\to\infty} M F_M=\min_{c\in I}p(c)K(c)=:D_* .
+\end{equation}
+On the interior $K'=-2\mathcal A$ and $K''=2(u-l)>0$.
+For any asymptotically optimal sequence, every limit of crossings of
+the middle root that separate the two exterior branches, in the sense
+of the first and last contacts in the proof, minimizes $pK$.
+In particular a unique minimizing load fixes the limiting transition.
+\end{theorem}
+
+\begin{proof}
+\emph{Action calculus.}
+All four functions are continuous on $I$. On its interior the endpoints
+are differentiable and the integrands vanish there. Differentiating gives
+the displayed derivatives, and
+\[
+ K_-'=-2\int_l^b(q(a)-c)\,da<0,\qquad
+ K_+'=-2\int_b^u(q(a)-c)\,da>0 .
+\]
+Indeed $q(a)-c=(a-l)(a-b)(a-u)$ there. These strict monotonicities
+extend to the closed interval by continuity. The total action is positive
+even at the folds, since at least one interval has positive length.
+
+\emph{Upper bound.}
+Fix $s$ in the interior of $I$. Follow $l$ until $s$, then use the
+line $l(s)+M(c-s)$ until its first intersection $t_M$ with $u$, and
+follow $u$ thereafter. On fixed compact pieces containing these branch
+segments the outer derivatives are bounded independently of large $M$,
+since each avoids its own fold. Choose $D>u(s)-l(s)$.
+At $s+D/M$ the line is above $u$ for large $M$ by continuity, so
+$0<t_M-s<D/M$. The joined path is $M$-Lipschitz. Its scaled cost is
+\[
+ \int_{l(s)}^{u(t_M)}
+ \left(q(a)-s-\frac{a-l(s)}M\right)^2
+ p\left(s+\frac{a-l(s)}M\right)\,da
+ \ \longrightarrow\ p(s)K(s)
+\]
+by uniform continuity on a compact set. Taking the infimum over interior
+$s$ gives the upper bound even if a minimizing load is an endpoint.
+
+\emph{Exterior anchors.}
+Take $M_n\to\infty$ and paths $r_n$ with scaled costs converging to a
+finite lower limit $D$ along a subsequence. It suffices to treat this
+case. Set $\epsilon_n=M_n^{-1/4}$. Consider the intervals
+$[-c_f-2\epsilon_n,-c_f-\epsilon_n]$ and
+$[c_f+\epsilon_n,c_f+2\epsilon_n]$. The anchor scale must separate
+a genuine exterior root from the incipient double root. The minimum absolute residual on each interval is
+$O((M_n\epsilon_n)^{-1/2})=o(\epsilon_n)$, since $p$ is bounded below.
+At these points $a_n^-,a_n^+$ the values $q(r_n(a_n^-))<-c_f$ and
+$q(r_n(a_n^+))>c_f$ hold eventually. By the unique exterior branches
+\[
+ r_n(a_n^-)\longrightarrow l(-c_f),\qquad
+ r_n(a_n^+)\longrightarrow u(c_f).
+\]
+All subsequent intervals lie between these anchors.
+
+\emph{Ordered crossings.}
+For this paragraph only, extend each of $l,b,u$ constantly outside $I$
+by evaluating at the nearest point of $I$. The extension is used to
+define moving levels, without asserting they are roots off $I$.
+Fix $\delta>0$ smaller than one quarter of the two nonzero exterior
+endpoint gaps. For large $n$ the path starts below $l+\delta$ and
+$b-\delta$, and ends above $u-\delta$ and $b+\delta$.
+Let $x_n$ be the first contact with $b-\delta$, and $y_n$ the last
+contact with $b+\delta$. Continuity implies $x_n<y_n$. Pass to a
+subsequence on which $x_n\to x$, $y_n\to y$, so $x\le y$ in $I$.
+The following estimates hold on disjoint portions of the path:
+\begin{align}
+ \liminf_n M_n\int_{a_n^-}^{x_n}(q(r_n(c))-c)^2 p(c)\,dc
+ &\ge p(x)\int_{l(x)+\delta}^{b(x)-\delta}(q(a)-x)^2\,da ,
+ \label{eq:lowergap}\\
+ \liminf_n M_n\int_{y_n}^{a_n^+}(q(r_n(c))-c)^2 p(c)\,dc
+ &\ge p(y)\int_{b(y)+\delta}^{u(y)-\delta}(q(a)-y)^2\,da ,
+ \label{eq:uppergap}
+\end{align}
+where an interval of nonpositive length contributes zero.
+
+To prove \eqref{eq:lowergap} suppose $b(x)-l(x)>2\delta$.
+Then $r_n(x_n)>l(x_n)+\delta$ for large $n$. Let $s_n$ be the last
+contact with $l+\delta$ up to $x_n$. On $[s_n,x_n]$ the path lies
+between $l+\delta$ and $b-\delta$. On the compact set of such pairs
+$(c,a)$ with $c\in I$ the squared residual is strictly positive because
+no root belongs to the band. The same lower bound up to a factor of
+two holds between the anchors for large $n$. Otherwise a converging
+subsequence of violating pairs would give a violation on $I$, by boundedness
+of the extended levels and convergence of the anchors. Since $p$ is
+bounded below and total cost is $O(M_n^{-1})$, we obtain
+$x_n-s_n=O_\delta(M_n^{-1})$. In particular $s_n\to x$.
+
+Write $w(c,a)=p(c)(q(a)-c)^2$. On the visited band
+$w(c,a)\ge (w(x,a)-\eta_n)_+$ for some $\eta_n\downarrow0$ by uniform
+continuity. Lipschitz paths are absolutely continuous. The chain rule
+for a primitive of this nonnegative continuous lower envelope gives
+\begin{align*}
+ M_n\int_{s_n}^{x_n}w(c,r_n(c))\,dc
+ &\ge\int_{s_n}^{x_n}(w(x,r_n(c))-\eta_n)_+\,|r_n'(c)|\,dc\\
+ &\ge\int_{r_n(s_n)}^{r_n(x_n)}(w(x,a)-\eta_n)_+\,da .
+\end{align*}
+The endpoints converge to $l(x)+\delta,b(x)-\delta$. This proves
+\eqref{eq:lowergap} without assuming monotonicity. For
+\eqref{eq:uppergap}, when $u(y)-b(y)>2\delta$ take the first contact
+with $u-\delta$ after $y_n$. The path from $y_n$ until that contact
+lies between $b+\delta$ and $u-\delta$ by lastness of $y_n$.
+The identical compactness bound, duration estimate and primitive argument
+now give \eqref{eq:uppergap}. If either gap is too small, the corresponding
+zero lower bound follows from nonnegativity.
+
+\emph{Eliminating a split transition.}
+The two trimmed integrals differ from their full partial actions by at
+most $2\delta$ times the maximum squared residual on the compact rectangle
+of root values and loads in $I$, including the case of empty trims.
+Thus for a constant independent of $\delta$,
+\[
+ D\ge p(x)K_-(x)+p(y)K_+(y)-O(\delta)
+ \ge \min\{p(x),p(y)\}\,[K_-(x)+K_+(y)]-O(\delta).
+\]
+If the smaller density occurs at $x$, monotonicity of $K_+$ bounds the
+last product below by $p(x)K(x)$. Otherwise monotonicity of $K_-$ gives
+$p(y)K(y)$. Both are at least $D_*$. Letting $\delta\downarrow0$ proves
+the lower bound. The subsequences may depend on $\delta$ because $D$
+was fixed before trimming.
+
+For location selection, take a subsequence on which the first and last
+contacts with the extended $b$ between the anchors converge to $z_1,z_2$.
+For each fixed trim the limits above satisfy $x\le z_1\le z_2\le y$.
+Along a further sequence of trims tending to zero the limiting pairs
+converge by compactness. If $D=D_*$, strict monotonicity of both partial
+actions and positivity of $p$ exclude distinct limiting endpoints.
+Thus $z_1=z_2$ and their common value minimizes $pK$. This also controls
+all intervening contacts.
+\end{proof}
+
+\paragraph{Uniform and nonuniform forcing.}
+For constant density odd symmetry gives $\mathcal A(0)=0$, and strict
+convexity makes this the unique minimizer. Direct integration gives
+$K(0)=16/105$. For differentiable positive $p$ an interior minimizer solves
+\[
+ \mathcal A(c)=\tfrac12(\log p)'(c)K(c).
+\]
+For instance a locally increasing density near zero gives a leftward
+first-order shift under a small smooth exponential tilt of the uniform
+law. Indeed for $p_\epsilon\propto e^{\epsilon h}$ with $h\in C^2$,
+implicit differentiation gives $c'(0)=-h'(0)K(0)/K''(0)$.
+Global minimization still requires comparing all critical points and
+both endpoints.
+
+\paragraph{When a branch is followed past the fold.}
+At finite $M$ the learner can tolerate a small tail error. For instance
+extend the upper root to the left by $d_0$ below $-c_f$, and replace
+its initial piece on $[-c_f,-c_f+h]$ by a chord. Since
+$q(d_0+v)+c_f=\sqrt3 v^2+v^3$, the chord slope is at most
+$3^{-1/4}h^{-1/2}$ and the subsequent derivative is no larger by
+concavity. With $h=M^{-2}$ for large $M$ this competitor costs at most
+\[
+ \int_A^{-c_f}(c+c_f)^2p(c)\,dc+\norm p_\infty M^{-6}.
+\]
+The chord has residual at most $h$ on length $h$. Reflection gives the
+opposite convention. This is a sufficient comparison with any proposed
+switch of known cost. Tail probability alone has no universal threshold
+because the squared distance beyond the fold matters. For fixed positive
+density the exterior error is eventually more expensive than a transition.
+If the law varies with $M$, the anchor argument needs separate uniform
+bounds.
+
+\paragraph{Two other training principles.}
+The nonconvex Ritz integrand $a^4/4-a^2/2-ca$ selects a global minimum
+pointwise for unrestricted measurable predictions. For $c>0$ reflection
+rules out negative minimizers, and the sole positive root is the upper
+one. The reverse holds for $c<0$, with a tie at zero. This Maxwell
+location is independent of the density. It is a discontinuous selection
+and is not the convex situation of Section~\ref{sec:energy}.
+
+Manufacture a scalar state with continuous density $h$ positive on all
+three preimages and regress it on $c=q(a)$. At a regular three-root
+value the conditional mean is
+\[
+ \bar a(c)=
+ \frac{\sum_{q(z)=c} z h(z)/|q'(z)|}
+      {\sum_{q(z)=c} h(z)/|q'(z)|}.
+\]
+This follows by change of variables on each monotone branch, and conditional
+variance is strictly positive. The mean can fail the equation. At zero
+with density proportional to $1+z/2$ on $[-3/2,3/2]$ it is $1/4$,
+strictly in the unstable interval. For a uniform state on that interval
+of support it equals the middle root throughout the three-root region.
+Indeed partial fractions of $1/(q(z)-c)$ at infinity give
+$\sum 1/q'(z_i)=\sum z_i/q'(z_i)=0$. Only the middle derivative is
+negative, so converting both sums to absolute denominators yields the
+middle root as their ratio. Positive conditional risk and nonzero equation
+residual are distinct phenomena.
+
+\figpair{fold}{Free-endpoint dynamic programming relative to the sharp
+limit (left). At $M=20$ the skewed law admits a cheaper delayed fit.
+Right, residuals of manufactured-state conditional means for uniform
+and linearly tilted priors.}
+
+\subsection{When does a gridded path recover the same law?}
+The transition cost tends to zero, so absolute consistency of a
+quadrature scheme at each fixed $M$ does not by itself justify numerical
+evidence for \eqref{eq:maxwell}. We give a joint refinement condition.
+Use a fixed state interval $[-D,D]$ with $D>1$ and
+$q(D)>\max(|A|,|B|)$, so clipping cannot increase the error. Let $h$
+be the uniform load spacing and $k$ the uniform state spacing, both
+dividing their respective interval lengths. Denote by $F_{M,h,k}$ the
+minimum composite trapezoidal loss on grid paths with adjacent increments
+bounded by $Mh$.
+
+\begin{proposition}[A discretization bound]\label{prop:grid}
+If $Mh/k$ is a positive integer and $\omega$ is the modulus of continuity
+of $\sqrt p$ on $[A,B]$, then for a constant $C_0$ independent of the grids,
+\[
+ \left|\sqrt{F_{M,h,k}}-\sqrt{F_M}\right|
+ \le C_0\{k+(M+1)h+\omega(h)\}.
+\]
+Consequently $M F_{M,h,k}\to D_*$ if the right side is $o(M^{-1/2})$.
+\end{proposition}
+\begin{proof}
+For a clipped Lipschitz path $r$ put
+$g(c)=\sqrt{p(c)}(q(r(c))-c)$. On each cell the oscillation of $g$ is
+at most $C((M+1)h+\omega(h))$ by boundedness of $q,q'$ on the state
+interval. Replacing $g$ by its left endpoint value on the first half
+of each cell and its right endpoint value on the second gives a function
+whose squared $L^2(dc)$ norm is exactly the trapezoidal cost. The triangle
+inequality bounds the difference of norms by $\sqrt{B-A}$ times the
+oscillation bound. Apply this first to the piecewise linear interpolant
+of a minimizing grid path. It is an admissible continuous path, giving
+one inequality.
+
+Conversely, sample a clipped continuous minimizer and round each state to
+the nearest grid point, resolving ties upwards. In units of $k$ relative
+to the leftmost state the rounding rule is $x\mapsto\lfloor x+1/2\rfloor$.
+Monotonicity and translation equivariance by integer steps preserve the
+increment bound $Mh/k$. The rounded endpoint values of $g$ differ from
+the original ones by at most $\norm{\sqrt p}_\infty
+\max_{[-D,D]}|q'|\,k/2$. The same triangle inequality now gives the
+reverse bound. Multiply by $\sqrt M$ and apply Theorem~\ref{th:maxwell}.
+\end{proof}
+For Lipschitz density bounded away from zero, an example of sufficient
+refinement is $h=o(M^{-3/2})$, $k=Mh/j$ with integer $j\ge1$ and
+compatible endpoints. This sufficient condition is conservative.
+The fixed jump resolution used in Section~\ref{sec:checks} is a
+finite-budget diagnostic.
+
+\paragraph{Higher-dimensional scope.}
+For $\N(a,v)=(q(a),L_\perp v)$ on the product graph domain, take an
+independent tail load with finite second moment and $S_\perp=L_\perp^{-1}$
+bounded. In the solution Hilbert norm, fixing the tail input makes the
+first component of an $M$-Lipschitz predictor $M$-Lipschitz in $c$.
+Fubini gives the lower bound $F_M$. The product predictor
+$(r(c),S_\perp f_\perp)$ attains it for $M\ge\norm{S_\perp}$, since its
+Lipschitz constant is bounded by the larger of the two constants.
+Every support slice at a fixed tail in its support has the continuity
+obstruction. For a pointwise Nemytskii map on a finite measure space,
+a scalar Lipschitz selector induces an $L^2$-Lipschitz map and its cost
+integrates the pointwise losses when the cubic is square integrable.
+This does not prove a lower bound for arbitrary nonlocal spatial predictors.
+A spatially coupled elliptic equation would require control of the reduced
+coordinates, transverse errors, and the metric distortion of any local
+normal form. The cubic here models two turning points, not a global
+reduction theorem for such equations.
+
+\section{Repeated correction and unobservable directions}\label{sec:loop}
+In a residual correction step $u^+=u+G(f-Lu)$, the new forcing residual
+is $(I-LG)(f-Lu)$. For a linear trial solver the sign relative to
+$R=LG-I$ disappears on squaring. Thus, starting at zero, the $K$-step
+test is $\J_K=\norm{R^K\Sigma^{1/2}}_{\HS}^2$.
+
+\begin{theorem}[Source-weighted spectral radius]\label{th:gelfand}
+For bounded $R$,
+\[
+ \limsup_{K\to\infty}\J_K^{1/(2K)}\le\rho(R).
+\]
+Equality holds as a limit if the complexified $R^*$ has an eigenvector
+$h$ at modulus $\rho(R)$ with $\ip h{\Sigma h}>0$. In particular this
+holds for injective moments in finite dimension, and for compact $R$
+with positive radius and injective moment. A peripheral eigenvector of
+$R$ alone is insufficient. For every $\epsilon,B>0$ in infinite
+dimension a graph-bounded $G$ exists with $\J_1<\epsilon$ and
+$\rho(R)>B$.
+\end{theorem}
+\begin{proof}
+The ideal inequality bounds $\J_K^{1/2}$ by
+$\norm{R^K}\sqrt{\tr\Sigma}$. Apply the spectral radius formula.
+For a unit left eigenvector,
+\[
+ \J_K^{1/2}\ge\norm{\Sigma^{1/2}(R^*)^K h}
+ =\rho(R)^K\norm{\Sigma^{1/2}h}.
+\]
+Complexification preserves the sum of squared norms on a real basis.
+Compactness gives the required adjoint eigenvalue by compact spectral
+theory when the radius is positive. Radius zero already implies the claim.
+
+For the distinction take the weighted backward shift on $\ell^2(\mathbb N)$,
+$Re_1=0$, $Re_j=j e_{j-1}/(j-1)$ for $j\ge2$.
+Then $\norm{R^K}=K+1$ by telescoping and $(1/j)_{j\ge1}$ is an eigenvector
+at one. For the injective moment $\Sigma e_j=4^{-j}e_j$,
+\[
+ 4^{-(K+1)}\le\J_K=\sum_{j>K}4^{-j}\left(\frac j{j-K}\right)^2
+ \le (K+1)^2\sum_{j>K}4^{-j},
+\]
+so the limit is $1/2$. This is a valid residual via $G=S(I+R)$.
+Finally for any fixed moment choose a unit basis vector $v$ with
+$\ip v{\Sigma v}<\epsilon/(B+1)^2$, possible by finite trace. Take
+$R=(B+1)v\otimes v$ and the same realization of $G$. The residual
+is diagonal in a basis containing $v$ and has the claimed properties.
+\end{proof}
+
+\begin{proposition}[Compatibility and gauge]\label{th:gauge}
+Let $L:D(L)\subset U\to H$ now be a densely defined closed operator
+with closed range. Denote by $P$ the orthogonal projector onto its range
+and by $P_0$ the projector onto its kernel. For bounded linear predictors
+into the graph space,
+\[
+ \J(G)=\norm{(LG-P)\Sigma^{1/2}}_{\HS}^2+\tr((I-P)\Sigma).
+\]
+The Moore--Penrose inverse $L^+$ attains the floor. Additions taking
+values in $\ker L$ are flat directions. On finite grids gradient flow
+preserves $P_0G(0)$ and from zero converges to $L^+P_\Sigma$, where
+$P_\Sigma$ projects onto the support subspace of the second moment.
+\end{proposition}
+\begin{proof}
+Split the residual into its range and orthogonal components samplewise.
+On $D(L)\cap(\ker L)^\perp$ the restriction is bijective to the closed
+range and its inverse is bounded into the graph space by the bounded
+inverse theorem. Compose it with $P$. The derivative in any kernel
+direction is identically zero. In finite dimensions the gradient is
+$2L^*(LG-I)\Sigma$, orthogonal to these directions. Singular coordinates
+as in Theorem~\ref{th:flow} converge to the inverse entries for positive
+singular values and positive input moments. All other entries stay at
+initialization.
+\end{proof}
+For Neumann Poisson on a connected domain with the usual zero-flux
+realization and closed mean-zero range, this corresponds to an irreducible
+constant load and the zero-mean solution gauge. Unexcited input directions
+are an additional source of nonuniqueness.
+
+\section{Choosing the training law}\label{sec:design}
+Fix a deployment law $\nu$ on forcings. The test criterion is
+$\mathcal T_\nu(G)=\E_\nu\norm{(G-S)f}^2$. The best training law depends
+on what prevents the criterion from vanishing. We first vary the law
+at a population optimum, then at a fixed flow time, and finally at a
+fixed sample budget with noisy residual targets.
+
+\begin{theorem}[Exchanging slots and the price of noncommutation]\label{th:exchange}
+If $G$ is graph-bounded and commutes with $L$ on $D(L)$,
+\[
+ \J_R(G;S_\#\nu)=\mathcal T_\nu(G).
+\]
+In contrast, for every $\kappa\ge1$ there is a two-dimensional problem
+with $\kappa(L)=\kappa$ such that every rank-one residual projection
+$G=SP$ has
+\[
+ \mathcal T_\nu(G)\ \ge\ \frac{\kappa^2}{4}
+      \min_{\operatorname{rank}A\le1}\mathcal T_\nu(A).
+\]
+In particular no positive definite training moment removes this loss
+for unrestricted rank-one training. The constant $1/4$ in this example
+is asymptotically exact.
+\end{theorem}
+\begin{proof}
+For each load $f$, $LGSf=GLSf=Gf$. This proves the exchange, which also
+equals applying $S$ to the residual under the original law.
+For the example let $\epsilon=\kappa^{-1}$, $S=\diag(1,\epsilon)$ and
+$\Sigma_\nu=Q\diag(1,\epsilon^2)Q^\top$ where $Q$ rotates by $\pi/4$.
+For $I-P=vv^\top$ with $v=(\cos a,\sin a)$, projection risk is
+\[
+ (\cos^2a+\epsilon^2\sin^2a)
+ (\cos^2(a-\pi/4)+\epsilon^2\sin^2(a-\pi/4)).
+\]
+Put $A_0=(1+\epsilon^2)/2$, $B_0=(1-\epsilon^2)/2$ and
+$z=\cos(2a)+\sin(2a)$. The product becomes
+\[
+ A_0^2+A_0 B_0 z+B_0^2(z^2-1)/2
+ =\tfrac12(A_0+B_0 z)^2+\tfrac12\epsilon^2 .
+\]
+The best supervised risk is the small eigenvalue of $S\Sigma_\nu S^*$.
+Its determinant is $\epsilon^4$ and its larger eigenvalue is at least its
+first diagonal entry $(1+\epsilon^2)/2$. Thus the small eigenvalue is
+at most $2\epsilon^4$. For $\epsilon$ small the choice $z=-A_0/B_0$
+is feasible and the larger eigenvalue tends to $1/2$. This proves both
+claims. By Theorem~\ref{th:pca} even at a tied cutoff all linear optima
+for positive definite training moments have the projection form.
+\end{proof}
+Singular training laws can leave arbitrary extensions off their support.
+In particular a point mass at zero cannot exclude an externally chosen
+supervised optimum. The lower bound concerns identifiable predictions
+or the specified projection extension.
+
+\begin{theorem}[Stability and fixed-time design]\label{th:water}
+Use finitely many diagonal modes with $\lambda_j>0$ and deployment
+second moments $v_j>0$. Under the rate ceiling
+$\lambda_j^2\sigma_j\le R_0$, the maximum possible slowest rate is $R_0$,
+attained only by $\sigma_j=R_0/\lambda_j^2$. With a trace bound
+$\sum_j\sigma_j\le B$, $B>0$, the analogous maximin allocation is
+proportional to $\lambda_j^{-2}$. For population gradient flow from zero
+at fixed $t>0$ under the trace bound, the unique optimal allocation is
+\[
+ \sigma_j^*=\frac{[\log(4t v_j/\theta)]_+}{4t\lambda_j^2},
+ \qquad \sum_j\sigma_j^*=B .
+\]
+\end{theorem}
+\begin{proof}
+Saturating every ceiling is feasible and necessary for the first assertion.
+A lower rate bound $r$ costs at least $r\sum_j\lambda_j^{-2}$ units of
+trace, with equality only at constant rate. For the fixed-time problem
+the test risk is
+\[
+ \mathcal T_\nu(G(t))=
+ \sum_j v_j\lambda_j^{-2}\exp(-4t\lambda_j^2\sigma_j).
+\]
+It is strictly convex and decreasing in every coordinate. The derivative
+is $-4tv_j\exp(-4t\lambda_j^2\sigma_j)$. Equating its negative to the
+budget multiplier on positive coordinates and bounding it above by the
+multiplier on zero coordinates gives the formula. The allocated sum
+decreases continuously from infinity to zero for
+$0<\theta\le4t\max_j v_j$, strictly until zero. The supporting-plane
+inequality for the objective now proves global optimality.
+\end{proof}
+With summable positive $v_j$ and $\inf\lambda_j>0$ the fixed-time formula
+still applies. For each positive multiplier the active set is finite,
+the budget sum is locally a finite continuous sum, and one coordinate
+suffices for divergence at zero. Summing the supporting inequalities
+is justified by the bounded gradients and feasible trace. Off-diagonal
+moments are invisible in the restricted diagonal objective.
+
+\begin{theorem}[Sampling-limited design]\label{th:stats}
+On an $n$-dimensional grid use $N$ independent centered Gaussian training
+columns with positive covariance $C_\mu$ and independent centered target
+errors of covariance $T_\eta$, independent across samples. Let
+$V=\Sigma_\nu>0$. For unstructured least squares and $N>n+1$,
+\[
+ \E\mathcal T_\nu(\widehat G)=
+ \frac{\tr(ST_\eta S^*)\,\tr(C_\mu^{-1}V)}{N-n-1}.
+\]
+Under $\tr C_\mu\le B$ and nonzero noise the optimum is
+$C_\mu=B V^{1/2}/\tr V^{1/2}$.
+For real diagonal learning with $N>2$ and positive diagonal entries
+$\tau_j$ of $T_\eta$, $v_j$ of $V$, and $\sigma_j$ of $C_\mu$,
+\[
+ \E\mathcal T_\nu(\widehat G)=
+ \frac{1}{N-2}\sum_j\frac{v_j\tau_j}{\lambda_j^2\sigma_j},
+ \qquad
+ \sigma_j^*=B\frac{\sqrt{v_j\tau_j}/\lambda_j}
+                   {\sum_i\sqrt{v_i\tau_i}/\lambda_i}.
+\]
+The allocation improves strictly on normalized deployment variances
+unless the two allocations agree.
+\end{theorem}
+\begin{proof}
+Write $F$ for the design matrix and $Z$ for the noise columns.
+With full row rank almost surely the normal equations give
+$\widehat G-S=SZ F^\top(FF^\top)^{-1}$. Conditional on $F$,
+$\E[Z D Z^\top\mid F]=T_\eta\tr D$ for any design-measurable square
+matrix $D$ of size $N$. Apply this with
+$D=F^\top(FF^\top)^{-1}V(FF^\top)^{-1}F$. Whitening the design and
+using the reciprocal chi-square calculation in Theorem~\ref{th:erm}
+gives $\E(FF^\top)^{-1}=C_\mu^{-1}/(N-n-1)$, since off-diagonals in
+whitened coordinates vanish by row sign symmetry. Integrability of these
+entries follows from the diagonal bounds by positivity.
+Hilbert--Schmidt Cauchy--Schwarz gives
+\[
+ (\tr V^{1/2})^2\le\tr C_\mu\,
+       \norm{C_\mu^{-1/2}V^{1/2}}_{\HS}^2.
+\]
+Equality requires proportionality of $C_\mu^{1/2}$ and
+$C_\mu^{-1/2}V^{1/2}$, yielding the stated optimum.
+
+For a diagonal coefficient the error is the scalar noise regression
+coefficient divided by the signed equation eigenvalue. Its conditional
+variance is $\tau_j/(\lambda_j^2\sum_i F_{ji}^2)$. The denominator
+sum divided by $\sigma_j$ has law $\chi^2_N$. Taking expectations and
+using scalar Cauchy--Schwarz for the budget gives the result and its
+equality case. Possible cross-coordinate correlations drop out of the
+squared diagonal test error.
+\end{proof}
+
+\begin{table}[tbp]
+\centering\small
+\caption{Design objectives with different optimizers. The diagonal
+expressions give relative training variances, except for fixed time
+where the multiplier enforces the budget.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Limitation & Class & Training choice\\
+\midrule
+Match deployment risk & commuting & $S_\#\nu$\\
+Worst active rate & diagonal & $\lambda_j^{-2}$\\
+Finite flow time & diagonal & $[\log(4tv_j/\theta)]_+/(4t\lambda_j^2)$\\
+Target noise & full matrix & $V^{1/2}$\\
+Target noise & diagonal & $\sqrt{v_j\tau_j}/\lambda_j$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figpair{design}{Left, optimal shares of the unit budget for modes two and three.
+The first receives the remainder.
+Right, successive roots of the multi-step loss for a nonnormal residual.
+The large early values coexist with an asymptotic radius of $0.8$.}
+
+\section{Numerical verification}\label{sec:checks}
+The companion standard-library Python program regenerates every plot
+and the numerical record. All figures are vector drawings of computed
+coordinates. The checks use finite matrices, exact moment recurrences,
+quadrature and simulation. They test the formulas in controlled settings
+and do not estimate the performance of a parameterized neural network.
+
+\paragraph{Rates and approximation.}
+For Figure~\ref{fig:phase} we use $0\le k\le64$ and compare the two
+condition numbers for $\alpha=0.75,1,1.5,2,3$. At one both equal
+$4097$. At two the residual condition number is one while the supervised
+value is $16785409$. For $\alpha=3$ we sum both signs through
+$|k|=50000$ and estimate decay exponents by log ratios between
+$t=4096$ and $16384$. Residual and solution exponents are $2.50004$
+and $4.50007$, compared with $5/2$ and $9/2$. The interior extrema are evaluated on a grid of
+spacing $0.01$ in $k^2$.
+For Figure~\ref{fig:rank} discretize
+$-((1+2x)u')'+u$ on $(0,1)$ with zero Dirichlet data by centered fluxes
+at half nodes, with nine interior nodes. The source square root in the
+orthonormal discrete sine basis has weights
+\[
+ (1,\ 0.4,\ 0.7,\ 2,\ 0.5,\ 1.4,\ 0.2,\ 0.9,\ 0.3).
+\]
+In detail the sampling matrix is the sine basis times this diagonal.
+Its moment fails to commute with the equation matrix. Jacobi rotations
+diagonalize both the equation matrix and the transformed moments. Across
+$41$ powers $s=i/40$, only $s=1/2$ gives
+$\norm{G-G^*}_F/\norm G_F<10^{-10}$, with relative risk $1.07917$.
+At $s=1$ the risk ratio is $46.7176$ and asymmetry $0.49385$.
+The power sweep is evidence for this particular moment. The universal
+quantifier in Theorem~\ref{th:recip} is established separately.
+
+\paragraph{Chaoses, channels and kernels.}
+Use a standard scalar normal input $x$ and defect
+$0.3-0.7x+0.2x^2+0.08x^3-0.04x^4+0.01x^5$.
+The direct monomial product and the squared averaged derivatives give
+$0.4885$ with discrepancy below $10^{-14}$. The tangent energy is
+$0.8993$ and the excess over centered risk is $0.5552$.
+The triangular inverse test varies the hidden amplitude from zero to one.
+For a non-Gaussian check take $\Phi(x)=x+x^3$. Midpoint quadrature with
+$20000$ cells on $[-5,5]$ under the normalized weight
+$\exp(-x^2/2-x^4/4)$ gives agreement of the two Gibbs cross moments
+within $10^{-12}$. This is a numerical discrepancy on a truncated domain.
+For the uniform law on $[-1,1]$ the Stein kernel $(1-x^2)/2$ follows by
+ordinary integration by parts with zero boundary term. Both cross moments
+are $8/15$, with agreement within $2\cdot10^{-9}$ on $100000$ cells.
+The squared tangent bound is $3/25$ against centered defect risk $1/7$.
+For Figure~\ref{fig:channels} we use $40000$ independent Gaussian triples
+(seed $71$), source variance one, noise variance four and correlation
+$\rho=i/20$. The fitted endpoint slopes are $0.20182$ and $1$.
+The empirical analytic-Stein variance at the exact fit is $1.97477$,
+against a paired variance of zero. A separate block kernel solve uses
+\[
+ L=\begin{pmatrix}2&1\\-1/2&3\end{pmatrix},\qquad
+ F=\begin{pmatrix}1&0&2\\1&2&-1\end{pmatrix},\qquad
+ k(x,y)=\exp(-0.2\norm{x-y}^2).
+\]
+For $\gamma=0.1$ the residual observation Gram matrix has blocks
+$k_{ij}LTL^*$ and the supervised one $k_{ij}I$. Solving the two systems
+and evaluating at $(0.3,-0.6)$ gives a difference below $10^{-15}$.
+
+\paragraph{Dynamic programming.}
+On $[-0.75,0.75]$ use uniform density or truncated Gaussian densities
+with untruncated parameters $(0.30,0.60)$ and $(0.26,0.14)$ (mean and
+standard deviation). Normalize by midpoint quadrature with $15000$
+cells. Evaluate $pK$ on $20001$ equally spaced points of $I$ using
+the trigonometric cubic roots and the primitive
+\[
+ a^7/7-2a^5/5+a^3/3-ca^4/2+ca^2+c^2a.
+\]
+For step $\Delta c=0.05/M$ and states $a_j$ on $[-1.35,1.35]$
+at spacing $0.0025$, compute the least accumulated trapezoidal cost
+ending at each state,
+\[
+ D_{ij}=w_i(q(a_j)-c_i)^2+
+     \min_{k:\,|a_j-a_k|\le M\Delta c} D_{i-1,k},
+\]
+where $w_i$ includes density and endpoint weights and initial prior
+costs are zero. A deque maintains sliding minima. Backtracking from
+the best endpoint permits both reversal and waiting. Report the first
+upward crossing of zero on the load grid, which need not coincide
+exactly with middle-root contact for finite $M$.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Computed $M$ times grid loss and the first upward zero crossing.
+A dash denotes no upward crossing. The final row is the continuous
+large-budget prediction, evaluated on the action grid.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ &\multicolumn{2}{c}{Uniform}&\multicolumn{2}{c}{Skewed}&Narrow\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$M$ & cost & crossing & cost & crossing & cost\\
+\midrule
+20 &0.12060&0.00250&0.08300&---&0.000078\\
+40 &0.11093&0&0.13050&$-0.04250$&0.000153\\
+80 &0.10646&0&0.12552&$-0.03938$&0.000306\\
+160&0.10456&0&0.12333&$-0.03781$&0.000612\\
+Limit &0.10159&0&0.12012&$-0.03618$&0.000031\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The narrow law stays on the positive side at these budgets, whereas its
+asymptotic minimizing load is near the left fold. The fixed state grid
+has a nonvanishing quantization error. For the narrow case at $160$ even
+the scaled independent nearest-state floor is $0.000178$. For uniform
+forcing at $160$, halving state spacing gives $0.10401$ in place of
+$0.10456$. These computations show a finite-budget approach to the
+limit for the first two laws and should not be extrapolated at fixed
+grid spacing. Figure~\ref{fig:fold} also compares the two conditional
+means at $191$ regular loads.
+
+\paragraph{Design and iteration.}
+For Figure~\ref{fig:design} set $\lambda=(1,3,8)$, $v=(4,1,2)$,
+$\tau=(1,3,0.5)$ and $B=1$. Bisection computes the budget multiplier.
+At each of $t=0.1,0.5,1$ the analytic solution beats $2000$ random
+simplex allocations. With $N=16$ and $12000$ common-random-number
+replicates (seed $97$), simulated diagonal risks for optimal, normalized
+deployment and flat allocations are $0.52287,0.67258,0.93494$,
+respectively, against $0.52162,0.67057,0.93192$ predicted.
+An angular search over $100000$ directions at $\kappa=64$ gives the
+best projection ratio $1024.50$ against the bound $1024$.
+Using $200000$ Gaussian test draws at that direction gives $1017.38$.
+The lower bound is for population risk. The sampled ratio uses the
+same test draws for both predictors and fluctuates around the population
+ratio.
+Finally for
+\[
+ R=\begin{pmatrix}0.8&2\\0&0.5\end{pmatrix},
+ \qquad\Sigma=\diag(0.01,1)
+\]
+direct repeated multiplication gives $\J_{512}^{1/1024}=0.80297$.
+The large initial transient coexists with eventual contraction.
+
+\section*{Conclusion}
+The same forcing provides a regression target, a spectral weighting
+and, under a Gaussian law, a probe of averaged derivatives. The
+distinction between these roles has practical consequences. Low rank
+calls for matching the solution metric before retaining modes. Sensor
+design must account for information missing from the input. A finite
+iteration budget rewards different source allocations from a noisy
+estimation budget. At a fold even full information and an unrestricted
+pointwise fit leave an obstruction once continuity is required.
+Extending the sharp transition law to coupled spatial problems would
+require a lower bound that survives transverse excursions. Extending the
+linear spectral conclusions to trained feature maps would require control
+of the evolving tangent operator and its alignment with the source law.
+
+\clearpage
+\small
+\setlength{\bibsep}{2pt plus 0.4pt minus 0.6pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

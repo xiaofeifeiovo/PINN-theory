@@ -1,0 +1,990 @@
+{
+  "candidate": "/home/feifeishomeserver/PINN-theory/paper/main.pdf",
+  "candidate_title": "One forcing, two roles in physics-informed operator learning",
+  "venue": "ICML",
+  "year": 2027,
+  "ref_year": 2026,
+  "pipeline": "v2.5",
+  "venue_noise_info": {
+    "noise_ratio_v": 2.85,
+    "n_reviewers": 3.5
+  },
+  "protocol_audit": {
+    "compliant": true,
+    "status_label": "STANDARD PROTOCOL VERIFIED",
+    "override_reason": null,
+    "protocol_override_reason": null,
+    "weak_model_override_reason": null,
+    "deviations": [],
+    "k_refs": 10,
+    "permutations": 3,
+    "pipeline": "v2.5",
+    "ref_selection": "topic_matched",
+    "ref_source": "auto_openalex_arxiv",
+    "ref_year": 2026,
+    "vision": true,
+    "independent_dims": true,
+    "pairwise": true,
+    "bidirectional_pairwise": true,
+    "noise_scaling": true,
+    "blinding_audit_passed": true,
+    "offline_isolated": true,
+    "offline_isolation_mode": "hard_sandbox",
+    "mean_topic_similarity": 0.1164,
+    "min_topic_similarity": 0.0746,
+    "references": [
+      {
+        "paper_id": "ICML2026_1wnPjWrw18",
+        "title": "RQ-MoE: Residual Quantization via Mixture of Experts for Efficient Input-Dependent Vector Compression",
+        "pages": 18,
+        "topic_similarity": 0.0936,
+        "sha256_short": "a7ccbc415372",
+        "source_path": "refs_ICML_2026/ICML2026_1wnPjWrw18.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2605.14359.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_2PFiFk3gWq",
+        "title": "TINNs: Time-Induced Neural Networks for Solving Time-Dependent PDEs",
+        "pages": 27,
+        "topic_similarity": 0.121,
+        "sha256_short": "b02c8cd0f898",
+        "source_path": "refs_ICML_2026/ICML2026_2PFiFk3gWq.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2601.20361.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_LnNbhU8IcR",
+        "title": "FlowPET: Physics-Informed Symplectic Flow Matching for Low-Count PET Reconstruction",
+        "pages": 17,
+        "topic_similarity": 0.1051,
+        "sha256_short": "c9b36dd5c51f",
+        "source_path": "refs_ICML_2026/ICML2026_LnNbhU8IcR.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2607.11104.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_QEEwlgt8PI",
+        "title": "A Geometric Lens on Physics-Aligned Data Compression",
+        "pages": 21,
+        "topic_similarity": 0.1067,
+        "sha256_short": "42c43d5e0b77",
+        "source_path": "refs_ICML_2026/ICML2026_QEEwlgt8PI.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2606.03279.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_V4FDM692AZ",
+        "title": "Fractional is Better: Learnable Derivative Orders in Neural Operator Learning",
+        "pages": 37,
+        "topic_similarity": 0.1967,
+        "sha256_short": "24e76e79eaec",
+        "source_path": "refs_ICML_2026/ICML2026_V4FDM692AZ.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2610.20363.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_YQmrP0zjmh",
+        "title": "LithoDreamer: A Physics-Informed World Model for Multi-Stage Computational Lithography",
+        "pages": 18,
+        "topic_similarity": 0.0882,
+        "sha256_short": "be97b6be14db",
+        "source_path": "refs_ICML_2026/ICML2026_YQmrP0zjmh.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2606.26713.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_c0DDRZoMNf",
+        "title": "From Noise to Intent: Anchoring Generative VLA Policies with Residual Bridges",
+        "pages": 19,
+        "topic_similarity": 0.1152,
+        "sha256_short": "af57e44d2880",
+        "source_path": "refs_ICML_2026/ICML2026_c0DDRZoMNf.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2604.21391.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_mqd3zyHQj9",
+        "title": "Counterfactual Residual Data Augmentation for Regression",
+        "pages": 25,
+        "topic_similarity": 0.0908,
+        "sha256_short": "013b742c7ef2",
+        "source_path": "refs_ICML_2026/ICML2026_mqd3zyHQj9.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2606.28460.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_sLVaNS2DS3",
+        "title": "Topology-Preserving Neural Operator Learning via Hodge Decomposition",
+        "pages": 32,
+        "topic_similarity": 0.1723,
+        "sha256_short": "565bf00e6fe3",
+        "source_path": "refs_ICML_2026/ICML2026_sLVaNS2DS3.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2605.13834.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "ICML2026_ysBZhSRtCM",
+        "title": "Unbiased and Second-Order-Free Training for High-Dimensional PDEs",
+        "pages": 29,
+        "topic_similarity": 0.0746,
+        "sha256_short": "edc685a158db",
+        "source_path": "refs_ICML_2026/ICML2026_ysBZhSRtCM.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2605.14643.pdf",
+        "tier": "poster",
+        "award_name": null
+      }
+    ],
+    "provenance_counts": {
+      "arxiv_venue_verified": 10
+    },
+    "sanity_check": {
+      "status": "insufficient_tiers",
+      "passed": null,
+      "verified": false,
+      "blocked": false,
+      "strict_gate": true,
+      "model_classification": [
+        {
+          "spec": "codex:gpt-6.3-astra",
+          "tier": "frontier",
+          "blocked": false,
+          "reason": "'codex:gpt-6.3-astra' matches a recommended frontier evaluation model family"
+        }
+      ],
+      "alignment": {
+        "available": false,
+        "n_scored_peers": 10,
+        "n_pairs": 0,
+        "concordant_pairs": 0,
+        "tied_pairs": 0,
+        "discordant_pairs": 0,
+        "concordance": null,
+        "somers_d": null,
+        "p_value_upper": null,
+        "p_value_lower": null,
+        "expected_concordance": null,
+        "noise_adjusted_ratio": null,
+        "noise_benchmark_source": "unavailable",
+        "tier_counts": {
+          "poster": 10
+        },
+        "tier_mean_ranks": {
+          "poster": 6.5
+        },
+        "rank_gap": null,
+        "contrast_label": null,
+        "min_group_size": 0
+      },
+      "summary": "Peer alignment unavailable (0 contrasted pair(s) < 4); runtime behavioral discrimination was NOT verified.",
+      "summary_zh": "\u53c2\u8003\u6c60\u5c42\u7ea7\u5bf9\u6bd4\u4e0d\u8db3\uff080 \u5bf9 < 4 \u5bf9\uff09\uff0c\u672a\u80fd\u5b8c\u6210\u8fd0\u884c\u65f6\u5206\u8fa8\u529b\u9a8c\u8bc1\uff08UNVERIFIED\uff09\u3002"
+    },
+    "peer_alignment": {
+      "available": false,
+      "n_scored_peers": 10,
+      "n_pairs": 0,
+      "concordant_pairs": 0,
+      "tied_pairs": 0,
+      "discordant_pairs": 0,
+      "concordance": null,
+      "somers_d": null,
+      "p_value_upper": null,
+      "p_value_lower": null,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "poster": 10
+      },
+      "tier_mean_ranks": {
+        "poster": 6.5
+      },
+      "rank_gap": null,
+      "contrast_label": null,
+      "min_group_size": 0
+    }
+  },
+  "sanity_check": {
+    "status": "insufficient_tiers",
+    "passed": null,
+    "verified": false,
+    "blocked": false,
+    "strict_gate": true,
+    "model_classification": [
+      {
+        "spec": "codex:gpt-6.3-astra",
+        "tier": "frontier",
+        "blocked": false,
+        "reason": "'codex:gpt-6.3-astra' matches a recommended frontier evaluation model family"
+      }
+    ],
+    "alignment": {
+      "available": false,
+      "n_scored_peers": 10,
+      "n_pairs": 0,
+      "concordant_pairs": 0,
+      "tied_pairs": 0,
+      "discordant_pairs": 0,
+      "concordance": null,
+      "somers_d": null,
+      "p_value_upper": null,
+      "p_value_lower": null,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "poster": 10
+      },
+      "tier_mean_ranks": {
+        "poster": 6.5
+      },
+      "rank_gap": null,
+      "contrast_label": null,
+      "min_group_size": 0
+    },
+    "summary": "Peer alignment unavailable (0 contrasted pair(s) < 4); runtime behavioral discrimination was NOT verified.",
+    "summary_zh": "\u53c2\u8003\u6c60\u5c42\u7ea7\u5bf9\u6bd4\u4e0d\u8db3\uff080 \u5bf9 < 4 \u5bf9\uff09\uff0c\u672a\u80fd\u5b8c\u6210\u8fd0\u884c\u65f6\u5206\u8fa8\u529b\u9a8c\u8bc1\uff08UNVERIFIED\uff09\u3002"
+  },
+  "peer_alignment": {
+    "available": false,
+    "n_scored_peers": 10,
+    "n_pairs": 0,
+    "concordant_pairs": 0,
+    "tied_pairs": 0,
+    "discordant_pairs": 0,
+    "concordance": null,
+    "somers_d": null,
+    "p_value_upper": null,
+    "p_value_lower": null,
+    "expected_concordance": null,
+    "noise_adjusted_ratio": null,
+    "noise_benchmark_source": "unavailable",
+    "tier_counts": {
+      "poster": 10
+    },
+    "tier_mean_ranks": {
+      "poster": 6.5
+    },
+    "rank_gap": null,
+    "contrast_label": null,
+    "min_group_size": 0
+  },
+  "reference_pool": [
+    {
+      "paper_id": "ICML2026_1wnPjWrw18",
+      "title": "RQ-MoE: Residual Quantization via Mixture of Experts for Efficient Input-Dependent Vector Compression",
+      "pages": 18,
+      "topic_similarity": 0.0936,
+      "sha256_short": "a7ccbc415372",
+      "source_path": "refs_ICML_2026/ICML2026_1wnPjWrw18.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2605.14359.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_2PFiFk3gWq",
+      "title": "TINNs: Time-Induced Neural Networks for Solving Time-Dependent PDEs",
+      "pages": 27,
+      "topic_similarity": 0.121,
+      "sha256_short": "b02c8cd0f898",
+      "source_path": "refs_ICML_2026/ICML2026_2PFiFk3gWq.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2601.20361.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_LnNbhU8IcR",
+      "title": "FlowPET: Physics-Informed Symplectic Flow Matching for Low-Count PET Reconstruction",
+      "pages": 17,
+      "topic_similarity": 0.1051,
+      "sha256_short": "c9b36dd5c51f",
+      "source_path": "refs_ICML_2026/ICML2026_LnNbhU8IcR.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2607.11104.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_QEEwlgt8PI",
+      "title": "A Geometric Lens on Physics-Aligned Data Compression",
+      "pages": 21,
+      "topic_similarity": 0.1067,
+      "sha256_short": "42c43d5e0b77",
+      "source_path": "refs_ICML_2026/ICML2026_QEEwlgt8PI.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2606.03279.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_V4FDM692AZ",
+      "title": "Fractional is Better: Learnable Derivative Orders in Neural Operator Learning",
+      "pages": 37,
+      "topic_similarity": 0.1967,
+      "sha256_short": "24e76e79eaec",
+      "source_path": "refs_ICML_2026/ICML2026_V4FDM692AZ.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2610.20363.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_YQmrP0zjmh",
+      "title": "LithoDreamer: A Physics-Informed World Model for Multi-Stage Computational Lithography",
+      "pages": 18,
+      "topic_similarity": 0.0882,
+      "sha256_short": "be97b6be14db",
+      "source_path": "refs_ICML_2026/ICML2026_YQmrP0zjmh.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2606.26713.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_c0DDRZoMNf",
+      "title": "From Noise to Intent: Anchoring Generative VLA Policies with Residual Bridges",
+      "pages": 19,
+      "topic_similarity": 0.1152,
+      "sha256_short": "af57e44d2880",
+      "source_path": "refs_ICML_2026/ICML2026_c0DDRZoMNf.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2604.21391.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_mqd3zyHQj9",
+      "title": "Counterfactual Residual Data Augmentation for Regression",
+      "pages": 25,
+      "topic_similarity": 0.0908,
+      "sha256_short": "013b742c7ef2",
+      "source_path": "refs_ICML_2026/ICML2026_mqd3zyHQj9.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2606.28460.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_sLVaNS2DS3",
+      "title": "Topology-Preserving Neural Operator Learning via Hodge Decomposition",
+      "pages": 32,
+      "topic_similarity": 0.1723,
+      "sha256_short": "565bf00e6fe3",
+      "source_path": "refs_ICML_2026/ICML2026_sLVaNS2DS3.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2605.13834.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "ICML2026_ysBZhSRtCM",
+      "title": "Unbiased and Second-Order-Free Training for High-Dimensional PDEs",
+      "pages": 29,
+      "topic_similarity": 0.0746,
+      "sha256_short": "edc685a158db",
+      "source_path": "refs_ICML_2026/ICML2026_ysBZhSRtCM.pdf",
+      "provenance": "arxiv_venue_verified",
+      "source_url": "https://arxiv.org/pdf/2605.14643.pdf",
+      "tier": "poster",
+      "award_name": null
+    }
+  ],
+  "calibration": {
+    "p_accept": 0.9314866848975824,
+    "ci_low": 0.8044264173076247,
+    "ci_high": 0.9810751346821875,
+    "p_oracle": 0.9314866848975824,
+    "oracle_ci_low": 0.8044264173076247,
+    "oracle_ci_high": 0.9810751346821875,
+    "p_single_shot": 0.7558834405634888,
+    "single_shot_ci_low": 0.625180020264073,
+    "single_shot_ci_high": 0.8516240910997467,
+    "ci_level": 0.9,
+    "venue_accept_rate": 0.269,
+    "venue_noise_gamma": 0.969852984407789,
+    "recency_logit_offset": -0.45,
+    "p_listwise": 0.9820794613110015,
+    "p_pairwise": 0.6011132316876918,
+    "p_listwise_single_shot": 0.8546629659477691,
+    "p_pairwise_single_shot": 0.48476736771698997,
+    "alpha_pw": 0.35,
+    "positioning": {
+      "tier_key": "strong_accept",
+      "tier_index": 4,
+      "label": "Strong Accept",
+      "short_label": "Strong Accept",
+      "label_zh": "\u5f3a\u70c8\u63a8\u8350\u5f55\u7528",
+      "color": "#15803d",
+      "summary": "Top-tier standing well above accepted peers (competitive for Oral / Spotlight / Best Paper recognition).",
+      "llr_vs_prior": 3.6095,
+      "single_shot_llr_vs_prior": 2.1299,
+      "lift_vs_prior": 3.463,
+      "odds_ratio_vs_prior": 36.946,
+      "venue_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.12371534005096835,
+        "borderline_accept": 0.30378790891144947,
+        "accept": 0.5852627037591318,
+        "strong_accept": 0.7707918394919235
+      },
+      "single_shot_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.19004742040433217,
+        "borderline_accept": 0.31008925042408325,
+        "accept": 0.4750951071463977,
+        "strong_accept": 0.598759236453333
+      },
+      "veto_capped": false,
+      "stage2_capped": false
+    }
+  },
+  "ranking": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.3-astra",
+    "k_refs": 10,
+    "n_permutations": 3,
+    "dim_percentiles": {
+      "novelty": 1.0,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 1.0,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "dim_mean_ranks": {
+      "novelty": 1.0,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 1.0,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "pl_theta_candidate": 3.738139563511146,
+    "pl_margin": 4.1119535198622605,
+    "rel_score_candidate": 9.233333333333333,
+    "rel_score_ref_mean": 5.363333333333333,
+    "rel_score_ref_std": 1.5029817107964105,
+    "rel_score_z": 2.574881631759402,
+    "perm_std_overall": 0.0,
+    "per_perm_overall_pct": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "candidate_rationales": [
+      "Sharp extremal constructions and rigorous matching transition bounds establish the cohort's strongest original scientific contribution, with a localized rank-constraint omission posing limited repair risk.",
+      "Sharp extremal constructions and a rigorous density-weighted transition law establish the cohort's strongest original scientific contribution, with only a localized rank-constraint omission threatening its formal correctness.",
+      "Sharp extremal constructions and rigorous matching transition bounds make this the clear standout, with a localized missing rank constraint readily repairable."
+    ],
+    "ref_ordered_keys": [
+      "ICML2026_1wnPjWrw18",
+      "ICML2026_2PFiFk3gWq",
+      "ICML2026_ysBZhSRtCM",
+      "ICML2026_LnNbhU8IcR",
+      "ICML2026_mqd3zyHQj9",
+      "ICML2026_V4FDM692AZ",
+      "ICML2026_sLVaNS2DS3",
+      "ICML2026_QEEwlgt8PI",
+      "ICML2026_c0DDRZoMNf",
+      "ICML2026_YQmrP0zjmh"
+    ],
+    "ref_mean_ranks_overall": {
+      "ICML2026_1wnPjWrw18": 2.333,
+      "ICML2026_2PFiFk3gWq": 2.667,
+      "ICML2026_LnNbhU8IcR": 6.0,
+      "ICML2026_QEEwlgt8PI": 9.0,
+      "ICML2026_V4FDM692AZ": 5.333,
+      "ICML2026_YQmrP0zjmh": 11.0,
+      "ICML2026_c0DDRZoMNf": 10.0,
+      "ICML2026_mqd3zyHQj9": 6.0,
+      "ICML2026_sLVaNS2DS3": 8.0,
+      "ICML2026_ysBZhSRtCM": 4.667
+    },
+    "ref_pl_thetas": {
+      "ICML2026_1wnPjWrw18": 1.416938,
+      "ICML2026_2PFiFk3gWq": 1.35805,
+      "ICML2026_LnNbhU8IcR": 0.144145,
+      "ICML2026_QEEwlgt8PI": -0.9437,
+      "ICML2026_V4FDM692AZ": -0.025379,
+      "ICML2026_YQmrP0zjmh": -3.477881,
+      "ICML2026_c0DDRZoMNf": -1.875652,
+      "ICML2026_mqd3zyHQj9": 0.054052,
+      "ICML2026_sLVaNS2DS3": -0.545841,
+      "ICML2026_ysBZhSRtCM": 0.157129
+    },
+    "champion_delta": 0.5,
+    "veto_delta": 0.34,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_latency_s": 197.451
+  },
+  "dossier": {
+    "research_area": "Mathematical Theory of Neural Operators",
+    "novelty_and_delta_audit": "The conceptual delta is substantial, although unevenly distributed across the manuscript. The sharp low-rank distortion theorem, universal reciprocity characterization, and density-weighted fold transition law constitute the strongest original contributions. The Hessian factorization, conditional regression identities, Gaussian chaos expansion, Stein identities, and Fenchel\u2013Young decomposition largely specialize established mathematics to residual operator learning. The manuscript earns its novelty through sharp extremal results and constructions, while its broader organizing principle alone would be insufficient for a strong acceptance.",
+    "methodology_and_soundness_audit": "The linear analysis carefully distinguishes unrestricted operator coordinates from diagonal multipliers, and the infinite-dimensional arguments explicitly address graph domains, trace-class moments, and convergence of truncated flows. Theorem 2.2 establishes a genuinely sharp squared-risk bound through spectral-edge constructions and perturbations preserving injectivity and cutoff separation. Theorem 4.2 formally omits the rank constraint from its minimization statement, making it false literally since unrestricted minimization gives the exact inverse for every power, although the intended rank-r restriction is clear from the proof. The practical reach remains limited by unrestricted branch functions, idealized population flows, and frozen kernels, which the manuscript generally acknowledges.",
+    "full_evaluation_and_visual_audit": "The strongest validation is Theorem 6.2, whose matching upper and lower bounds establish the exact asymptotic transition cost while explicitly excluding cheaper split passages through the middle branch, including nonmonotone paths. The uniform-density action of 16/105 and the perturbative displacement under density tilting provide independently interpretable consequences of the construction. The low-rank resonance example yields a squared-risk ratio of 128\u00b2/1.01 = 16221.78, convincingly demonstrating that the metric mismatch can be catastrophic even under exact optimization. Figure 1 correctly exhibits the spectral transition and interior extrema at squared radii 15 and 8, while Figure 3 shows relative solution risk rising to approximately 46.8 near strong weighting and asymmetry vanishing at s = 0.5 on the displayed sweep. The principal mathematical claims are convincingly supported by proofs and sharp constructions, although the illustrative computations cannot establish comparable behavior for general nonlinear neural parameterizations.",
+    "writing_and_presentation_audit": "The manuscript is mathematically precise and unusually conscientious about functional-analytic domains, with Table 1 providing a useful separation of observation and target mechanisms. Its breadth dilutes the central contribution, and clearer separation of established identities from genuinely new extremal theorems would improve readability and assessment of significance.",
+    "fatal_flaw_severity": "minor",
+    "fatal_flaw_reason": "No major technical or novelty veto flaws observed.",
+    "champion_strength": "strong_champion",
+    "champion_reason": "A senior committee member could actively champion the sharp distortion construction and the rigorous exclusion of split transitions in the Maxwell law. The heterogeneous collection of standard identities and the limited connection between the scalar fold theorem and practical operator architectures weaken the case for Best Paper.",
+    "key_strengths": [
+      "Theorem 2.2 proves the exact worst-case squared-risk distortion (b/a)\u00b2, including matching lower constructions with injective source moments and strict weighted spectral gaps.",
+      "Theorem 6.2 establishes the exact density-weighted Lipschitz transition cost using exterior anchors, ordered crossings, and a lower bound robust to middle-branch residence and backtracking.",
+      "Theorem 4.2 provides a clean necessity-and-sufficiency argument for the energy exponent s = 1/2 under the intended rank constraint, with arbitrary leading projectors realized through explicit source moments.",
+      "Theorems 1.3\u20131.4 distinguish noncommuting population flows from multiplier-restricted conditioning and establish the regularity transition with explicit polynomial decay exponents."
+    ],
+    "key_weaknesses_and_gaps": [
+      "Theorem 4.2 must explicitly impose rank(G) \u2264 r. Without that restriction its asserted minimizer and unique reciprocal exponent are incorrect.",
+      "A substantial fraction of the manuscript repackages classical regression, principal-component, Gaussian integration-by-parts, chaos, and convex-duality identities, making the apparent breadth of novelty larger than the actual research delta.",
+      "The conditioning and approximation conclusions depend strongly on the chosen operator coordinates and admissible trial classes. They do not establish corresponding optimization behavior for feature-learning neural operators.",
+      "The sharp fold analysis concerns a scalar cubic with a strictly positive continuous load density. Its extension to coupled equations, higher-dimensional forcing, or general bifurcation geometries remains unresolved.",
+      "The manuscript combines several mathematically distinct problems, particularly the scalar transition law and linear spectral conditioning, without demonstrating a comparably strong theorem connecting them."
+    ]
+  },
+  "oral_comparison": {
+    "status": "scored",
+    "methodology": "stage1_cohort_reuse",
+    "cohort_tier": "award_and_spotlight",
+    "cohort_label": "Best Paper & Spotlight",
+    "cohort_label_zh": "\u6700\u4f73\u8bba\u6587\u4e0e Spotlight",
+    "tier_counts": {
+      "award": 3,
+      "spotlight": 7
+    },
+    "basket_mix": "3 Best/Award + 7 Spotlight",
+    "basket_mix_zh": "3 \u7bc7\u6700\u4f73/\u83b7\u5956 + 7 \u7bc7 Spotlight",
+    "award_standing": {
+      "n_awards": 3,
+      "beaten": 2,
+      "tied": 0
+    },
+    "k_refs": 10,
+    "ref_year": 2026,
+    "source": "preset",
+    "mean_topic_similarity": 0.1014,
+    "overall_percentile": 0.8,
+    "accepted_score": 0.6454,
+    "recency_logit_offset": -0.7875,
+    "overall_mean_rank": 3.0,
+    "standing": {
+      "key": "competitive",
+      "label_en": "Strong Top-Tier Standing",
+      "label_zh": "\u9ad8\u5206\u5f55\u7528\u4e2d\u4e0a\u6e38"
+    },
+    "ranking": {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.3-astra",
+      "k_refs": 10,
+      "n_permutations": 3,
+      "dim_percentiles": {
+        "novelty": 0.8,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 0.9,
+        "veto_resistance": 1.0,
+        "overall": 0.8
+      },
+      "dim_mean_ranks": {
+        "novelty": 3.0,
+        "methodology": 1.0,
+        "experiments": 1.0,
+        "clarity": 2.0,
+        "veto_resistance": 1.0,
+        "overall": 3.0
+      },
+      "pl_theta_candidate": 3.6056464237479293,
+      "pl_margin": 3.9662110661227223,
+      "rel_score_candidate": 8.866666666666667,
+      "rel_score_ref_mean": 5.8133333333333335,
+      "rel_score_ref_std": 2.618993401439112,
+      "rel_score_z": 1.1658423162332354,
+      "perm_std_overall": 1.3597399555105182e-16,
+      "per_perm_overall_pct": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "candidate_rationales": [
+        "Several genuinely sharp theorems with matching constructions and rigorous proofs establish substantial theoretical merit despite limited transfer to practical nonlinear neural operators.",
+        "Sharp matching constructions, universal reciprocity and a rigorous cubic-fold transition theorem establish exceptional mathematical merit despite limited transfer to practical nonlinear neural operators.",
+        "Sharp distortion bounds, universal reciprocity, and a rigorous cubic-fold transition theorem establish substantial mathematical advances despite limited applicability to practical neural parameterizations."
+      ],
+      "ref_ordered_keys": [
+        "ICML2026_ihMB4kA2SQ",
+        "ICML2026_GW3umRqsZZ",
+        "ICML2026_TPpUKH8fuQ",
+        "ICML2026_YlcyOMTPNl",
+        "ICML2026_wrGSN9kAVD",
+        "ICML2026_5nNNVY8NW4",
+        "ICML2026_4lAS8tI23u",
+        "ICML2026_KAHCMPsPeI",
+        "ICML2026_xrUgA8PrNN",
+        "ICML2026_dTMrITkTr5"
+      ],
+      "ref_mean_ranks_overall": {
+        "ICML2026_wrGSN9kAVD": 6.0,
+        "ICML2026_5nNNVY8NW4": 7.0,
+        "ICML2026_GW3umRqsZZ": 1.0,
+        "ICML2026_4lAS8tI23u": 8.0,
+        "ICML2026_xrUgA8PrNN": 10.0,
+        "ICML2026_TPpUKH8fuQ": 4.0,
+        "ICML2026_dTMrITkTr5": 11.0,
+        "ICML2026_KAHCMPsPeI": 9.0,
+        "ICML2026_YlcyOMTPNl": 5.0,
+        "ICML2026_ihMB4kA2SQ": 2.0
+      },
+      "ref_pl_thetas": {
+        "ICML2026_wrGSN9kAVD": -0.106419,
+        "ICML2026_5nNNVY8NW4": -0.59049,
+        "ICML2026_GW3umRqsZZ": 2.875105,
+        "ICML2026_4lAS8tI23u": -1.512748,
+        "ICML2026_xrUgA8PrNN": -3.423545,
+        "ICML2026_TPpUKH8fuQ": 2.237392,
+        "ICML2026_dTMrITkTr5": -4.670535,
+        "ICML2026_KAHCMPsPeI": -2.690769,
+        "ICML2026_YlcyOMTPNl": 0.705451,
+        "ICML2026_ihMB4kA2SQ": 3.570912
+      },
+      "champion_delta": 0.3,
+      "veto_delta": 0.238,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_latency_s": 207.235
+    },
+    "pairwise": {
+      "candidate_key": "CAND_main",
+      "model": "codex-cli:gpt-6.3-astra",
+      "n_anchors": 3,
+      "pw_win_rate": 0.6666666666666666,
+      "pw_margin_mean": 0.3333333333333333,
+      "anchor_keys": [
+        "ICML2026_GW3umRqsZZ",
+        "ICML2026_wrGSN9kAVD",
+        "ICML2026_KAHCMPsPeI"
+      ],
+      "anchor_details": [
+        {
+          "ref_key": "ICML2026_GW3umRqsZZ",
+          "bidirectional": true,
+          "cand_won": false,
+          "outcome": "LOSS",
+          "position_consistent": true,
+          "cand_margin": -2.0,
+          "margin_cand_first": -2.0,
+          "margin_ref_first": -2.0,
+          "advocate_cand": "The paper establishes a sharp characterization of how residual training selects approximation metrics, including an attainable worst-case squared-risk distortion and a unique power weighting that preserves reciprocity across source distributions. Its strongest independent breakthrough is the density-weighted Maxwell law for Lipschitz approximation across cubic folds, whose lower-bound argument rigorously excludes potentially cheaper transitions through the unstable branch.",
+          "skeptic_cand": "Several headline identities follow relatively directly from standard regression, spectral decomposition, principal-component approximation and Gaussian integration by parts, limiting their individual novelty. The strongest original results concern restricted operator classes and a scalar cubic fold, leaving their collective implications for nonlinear neural-operator training less established.",
+          "verdict_reason": "Paper B addresses a more consequential complexity barrier through a genuinely innovative sampling construction, with its central diffusion guarantee surviving the localized query-bound issue. Paper A offers substantial and carefully developed mathematics, particularly its sharp transition law, but its broader contribution is less transformative."
+        },
+        {
+          "ref_key": "ICML2026_wrGSN9kAVD",
+          "bidirectional": true,
+          "cand_won": true,
+          "outcome": "WIN",
+          "position_consistent": true,
+          "cand_margin": 1.0,
+          "margin_cand_first": 1.0,
+          "margin_ref_first": 1.0,
+          "advocate_cand": "The paper establishes sharp mathematical limits on residual-based operator learning, including an attainable squared-condition-number distortion in low-rank solution risk and a unique power weighting that universally preserves reciprocity. Its strongest theoretical contribution is the density-weighted Maxwell law for cubic folds, whose rigorous lower bound rules out potentially cheaper transitions through the unstable middle branch.",
+          "skeptic_cand": "Several headline results follow relatively directly from standard spectral analysis, principal-component approximation, Gaussian integration by parts, and convex duality, limiting their individual novelty. The strongest original results concern idealized operator classes or a scalar cubic fold, leaving their implications for nonlinear neural operator training less established.",
+          "verdict_reason": "Paper A narrowly wins because its sharp distortion theorem and fold-transition law establish substantive, rigorously supported limits that survive scrutiny. Paper B offers compelling empirical evidence with considerable practical relevance, but its central mechanistic interpretation exceeds what its gradient argument and behavioral measurements establish."
+        },
+        {
+          "ref_key": "ICML2026_KAHCMPsPeI",
+          "bidirectional": true,
+          "cand_won": true,
+          "outcome": "WIN",
+          "position_consistent": true,
+          "cand_margin": 2.0,
+          "margin_cand_first": 2.0,
+          "margin_ref_first": 2.0,
+          "advocate_cand": "Paper A establishes a rigorous theory separating residual conditioning from solution identification, with sharp low-rank risk distortion bounds, spectral rate transitions, and a characterization of when energy weighting uniquely preserves reciprocity. Its most distinctive contribution is the density-weighted Maxwell law for Lipschitz approximation across cubic folds, whose lower-bound argument rigorously excludes potentially cheaper transitions through the unstable middle branch.",
+          "skeptic_cand": "Several foundational results follow relatively directly from standard regression, spectral decomposition, principal-component approximation, and Gaussian integration by parts, limiting the novelty of the broader framework. The strongest learning-theoretic conclusions depend on idealized operator classes and population dynamics, while the genuinely distinctive cubic-fold theorem concerns a specialized scalar obstruction whose transfer to realistic nonlinear PDE operators remains uncertain.",
+          "verdict_reason": "Paper A offers multiple independently valuable mathematical results with convincing sharpness arguments, particularly the low-rank distortion theorem and the transition-cost law. Paper B demonstrates meaningful empirical improvements, but its central recovery guarantee is invalid under the stated assumptions, and its structured benchmarks provide insufficient evidence that the architectural modifications generalize beyond favorable spectral regimes."
+        }
+      ],
+      "bidirectional": true,
+      "swap_consistency_rate": 1.0,
+      "total_latency_s": 120.023
+    },
+    "peer_alignment": {
+      "available": true,
+      "n_scored_peers": 10,
+      "n_pairs": 21,
+      "concordant_pairs": 14,
+      "tied_pairs": 0,
+      "discordant_pairs": 7,
+      "concordance": 0.6667,
+      "somers_d": 0.3333,
+      "p_value_upper": 0.2583,
+      "p_value_lower": 0.8083,
+      "expected_concordance": 0.6954,
+      "noise_adjusted_ratio": 0.959,
+      "noise_benchmark_source": "venue_noise_gaussian_approx",
+      "tier_counts": {
+        "award": 3,
+        "spotlight": 7
+      },
+      "tier_mean_ranks": {
+        "award": 4.67,
+        "spotlight": 7.0
+      },
+      "rank_gap": 2.33,
+      "contrast_label": "Award vs. Spotlight",
+      "min_group_size": 3
+    },
+    "sanity_check": {
+      "status": "pass",
+      "passed": true,
+      "verified": true,
+      "blocked": false,
+      "strict_gate": false,
+      "model_classification": [
+        {
+          "spec": "codex:gpt-6.3-astra",
+          "tier": "frontier",
+          "blocked": false,
+          "reason": "'codex:gpt-6.3-astra' matches a recommended frontier evaluation model family"
+        }
+      ],
+      "alignment": {
+        "available": true,
+        "n_scored_peers": 10,
+        "n_pairs": 21,
+        "concordant_pairs": 14,
+        "tied_pairs": 0,
+        "discordant_pairs": 7,
+        "concordance": 0.6667,
+        "somers_d": 0.3333,
+        "p_value_upper": 0.2583,
+        "p_value_lower": 0.8083,
+        "expected_concordance": 0.6954,
+        "noise_adjusted_ratio": 0.959,
+        "noise_benchmark_source": "venue_noise_gaussian_approx",
+        "tier_counts": {
+          "award": 3,
+          "spotlight": 7
+        },
+        "tier_mean_ranks": {
+          "award": 4.67,
+          "spotlight": 7.0
+        },
+        "rank_gap": 2.33,
+        "contrast_label": "Award vs. Spotlight",
+        "min_group_size": 3
+      },
+      "summary": "Sanity check PASSED (Award vs. Spotlight): 66.7% concordance (14/21 pairs, Somers' D=+0.33, perm p=0.258) (venue-noise expectation ~70%).",
+      "summary_zh": "\u5206\u8fa8\u529b\u95e8\u7981\u901a\u8fc7\uff08Award vs. Spotlight\uff09\uff1a\u4e00\u81f4\u7387 66.7%\uff0814/21 pairs\uff0cSomers' D=+0.33, perm p=0.258\uff09\uff08\u4f1a\u8bae\u566a\u58f0\u9884\u671f\u7ea6 70%\uff09\u3002"
+    },
+    "references": [
+      {
+        "paper_id": "ICML2026_wrGSN9kAVD",
+        "title": "The Obfuscation Atlas: Mapping Where Honesty Emerges in RLVR with Deception Probes",
+        "pages": 30,
+        "topic_similarity": 0.0441,
+        "sha256_short": "f6547ec83010",
+        "source_path": "refs_ICML_2026/oral/ICML2026_wrGSN9kAVD.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2602.15515.pdf",
+        "tier": "award",
+        "award_name": "Honorable Mention",
+        "blind_mean_rank": 6.0
+      },
+      {
+        "paper_id": "ICML2026_5nNNVY8NW4",
+        "title": "To Grok Grokking: Provable Grokking in Ridge Regression",
+        "pages": 23,
+        "topic_similarity": 0.1004,
+        "sha256_short": "49124546cb1c",
+        "source_path": "refs_ICML_2026/oral/ICML2026_5nNNVY8NW4.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2601.19791.pdf",
+        "tier": "award",
+        "award_name": "Honorable Mention",
+        "blind_mean_rank": 7.0
+      },
+      {
+        "paper_id": "ICML2026_GW3umRqsZZ",
+        "title": "High-Accuracy Sampling for Diffusion Models and Log-Concave Distributions",
+        "pages": 43,
+        "topic_similarity": 0.0564,
+        "sha256_short": "3262376a641f",
+        "source_path": "refs_ICML_2026/oral/ICML2026_GW3umRqsZZ.pdf",
+        "provenance": "arxiv_preprint",
+        "source_url": "https://arxiv.org/pdf/2602.01338.pdf",
+        "tier": "award",
+        "award_name": "Outstanding Paper",
+        "blind_mean_rank": 1.0
+      },
+      {
+        "paper_id": "ICML2026_4lAS8tI23u",
+        "title": "Iterative Refinement Neural Operators are Learned Fixed-Point Solvers: A Principled Approach to Spectral Bias Mitigation",
+        "pages": 48,
+        "topic_similarity": 0.151,
+        "sha256_short": "0fbc1028682e",
+        "source_path": "refs_ICML_2026/oral/ICML2026_4lAS8tI23u.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2605.24041.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 8.0
+      },
+      {
+        "paper_id": "ICML2026_xrUgA8PrNN",
+        "title": "On the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
+        "pages": 29,
+        "topic_similarity": 0.1345,
+        "sha256_short": "e9b399087e1f",
+        "source_path": "refs_ICML_2026/oral/ICML2026_xrUgA8PrNN.pdf",
+        "provenance": "arxiv_preprint",
+        "source_url": "https://arxiv.org/pdf/2505.11688.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 10.0
+      },
+      {
+        "paper_id": "ICML2026_TPpUKH8fuQ",
+        "title": "Flowers: A Warp Drive for Neural PDE Solvers",
+        "pages": 28,
+        "topic_similarity": 0.1217,
+        "sha256_short": "a8f76238f6c7",
+        "source_path": "refs_ICML_2026/oral/ICML2026_TPpUKH8fuQ.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2603.04430.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 4.0
+      },
+      {
+        "paper_id": "ICML2026_dTMrITkTr5",
+        "title": "On the Power of Source Screening for Learning Shared Feature Extractors",
+        "pages": 23,
+        "topic_similarity": 0.1309,
+        "sha256_short": "b88e761c1591",
+        "source_path": "refs_ICML_2026/oral/ICML2026_dTMrITkTr5.pdf",
+        "provenance": "arxiv_preprint",
+        "source_url": "https://arxiv.org/pdf/2602.16125.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 11.0
+      },
+      {
+        "paper_id": "ICML2026_KAHCMPsPeI",
+        "title": "Spectral-Informed Neural Networks Outperform Spectral methods in High-dimensional PDEs",
+        "pages": 31,
+        "topic_similarity": 0.129,
+        "sha256_short": "3e71db6f00bd",
+        "source_path": "refs_ICML_2026/oral/ICML2026_KAHCMPsPeI.pdf",
+        "provenance": "arxiv_preprint",
+        "source_url": "https://arxiv.org/pdf/2607.13566.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 9.0
+      },
+      {
+        "paper_id": "ICML2026_YlcyOMTPNl",
+        "title": "Flow Sampling : Learning to Sample from Unnormalized Densities via Denoising Conditional Processes",
+        "pages": 23,
+        "topic_similarity": 0.108,
+        "sha256_short": "79c5da57caae",
+        "source_path": "refs_ICML_2026/oral/ICML2026_YlcyOMTPNl.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2605.03984.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 5.0
+      },
+      {
+        "paper_id": "ICML2026_ihMB4kA2SQ",
+        "title": "Sharp Inequalities between Total Variation and Hellinger Distances for Gaussian Mixtures",
+        "pages": 36,
+        "topic_similarity": 0.038,
+        "sha256_short": "95be4dcf0129",
+        "source_path": "refs_ICML_2026/oral/ICML2026_ihMB4kA2SQ.pdf",
+        "provenance": "arxiv_venue_verified",
+        "source_url": "https://arxiv.org/pdf/2602.03202.pdf",
+        "tier": "spotlight",
+        "award_name": null,
+        "blind_mean_rank": 2.0
+      }
+    ]
+  },
+  "pairwise": {
+    "candidate_key": "CAND_main",
+    "model": "codex-cli:gpt-6.3-astra",
+    "n_anchors": 3,
+    "pw_win_rate": 1.0,
+    "pw_margin_mean": 2.0,
+    "anchor_keys": [
+      "ICML2026_2PFiFk3gWq",
+      "ICML2026_mqd3zyHQj9",
+      "ICML2026_QEEwlgt8PI"
+    ],
+    "anchor_details": [
+      {
+        "ref_key": "ICML2026_2PFiFk3gWq",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper_A establishes a rigorous framework separating conditioning from identification in residual-based operator learning, with sharp worst-case low-rank risk distortion and a unique reciprocity-preserving power weight. Its standout contribution is the density-weighted Maxwell law, whose constructive upper bound and nonmonotone lower-bound argument establish the exact asymptotic transition cost even when competing paths exploit the unstable middle branch.",
+        "skeptic_cand": "Several foundational results follow directly from standard regression, spectral decomposition, and principal-component arguments, limiting their independent novelty. The strongest conclusions also concern idealized operator classes or a scalar cubic fold, leaving their quantitative implications for trained nonlinear neural operators uncertain.",
+        "verdict_reason": "Paper_A offers multiple sharp, independently valuable theoretical results, particularly the fold transition law and worst-case metric distortion theorem, supported by convincing proofs. Paper_B demonstrates useful empirical improvements, but its narrower architectural novelty and overstated expressivity argument place it below Paper_A in scientific contribution."
+      },
+      {
+        "ref_key": "ICML2026_mqd3zyHQj9",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper A establishes a sharp worst-case characterization of how residual-optimal low-rank operators can incur arbitrarily large solution errors, alongside a compelling uniqueness theorem for reciprocity-preserving energy weights. Its density-weighted Maxwell law is particularly impressive, deriving the exact asymptotic transition cost through a rigorous lower bound that excludes potentially cheaper paths exploiting the unstable middle branch.",
+        "skeptic_cand": "Several advertised discoveries follow relatively directly from standard spectral decomposition, principal-component approximation, and Gaussian integration by parts, limiting their individual novelty. The strongest optimization conclusions depend on idealized parameterizations, while the genuinely sophisticated cubic-fold theorem has a narrower connection to practical neural operator training.",
+        "verdict_reason": "Paper A provides multiple mathematically substantive results with sharp guarantees and convincing proofs, particularly the low-rank distortion theorem and nonlinear transition law. Paper B demonstrates meaningful practical gains, but its residual-reuse mechanism has more incremental novelty and its central invariance and safety claims exceed what the proposed statistical procedures establish."
+      },
+      {
+        "ref_key": "ICML2026_QEEwlgt8PI",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper A establishes sharp, architecture-sensitive results on residual learning, including an exact worst-case low-rank solution-risk distortion and a characterization of the unique power weighting that universally preserves reciprocity. Its strongest theoretical contribution is the density-weighted Maxwell law, whose rigorous lower bound eliminates competing transitions through the unstable middle branch and establishes both the optimal asymptotic cost and transition location.",
+        "skeptic_cand": "Several foundational results follow relatively directly from classical regression, spectral decomposition, and principal-component approximation, limiting the novelty of the overarching paired-forcing framework. The sharpest nonlinear result concerns a scalar cubic fold, while the linear optimization conclusions depend on idealized parameterizations, leaving their transfer to practical nonlinear neural operators uncertain.",
+        "verdict_reason": "Paper A delivers multiple independently substantive, sharp theoretical results with convincing proofs, particularly the fold-transition law and worst-case metric distortion. Paper B retains useful geometric and empirical contributions, but its central trade-off theorem provides substantially less mathematical insight than advertised, weakening the foundation of its main scientific claim."
+      }
+    ],
+    "bidirectional": true,
+    "swap_consistency_rate": 1.0,
+    "total_latency_s": 112.03
+  }
+}
